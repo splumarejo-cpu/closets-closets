@@ -76,11 +76,23 @@
           ],
           defaultCount: 2,
           allowDoors: true
+        },
+        {
+          id: "pantalonero",
+          label: "👖 Pantalonero Telescópico + Colgador Superior",
+          countLabel: "Varillas de Pantalonero:",
+          counts: [
+            { val: 6, txt: "6 Varillas Antiderrapantes" },
+            { val: 8, txt: "8 Varillas Alta Capacidad" }
+          ],
+          defaultCount: 6,
+          allowDoors: true
         }
       ],
       doors: [
         { id: "none", label: "Sin puerta (Abierto)" },
         { id: "abatible", label: "Puertas Abatibles Melamina (≥60cm = 2 Hojas)" },
+        { id: "corrediza", label: "Puerta Corrediza Riel Aluminio" },
         { id: "cristal", label: "Puertas Vitrina Cristal Fumé" },
         { id: "espejo", label: "Puertas con Luna de Espejo 4mm" }
       ]
@@ -871,7 +883,7 @@
   // CONSTRUCTOR DE BAHÍA DE CLÓSET / VESTIDOR (EN GRUPO LOCAL 3D)
   // -------------------------------------------------------------
   function buildClosetBay(opts) {
-    const { cx, cyBase, cz, rotY = 0, bayW, bayH, bayD, bayKey, zone, defaultCfg, isCorner = false, zDoorOffset = 0 } = opts;
+    const { cx, cyBase, cz, rotY = 0, bayW, bayH, bayD, bayKey, zone, defaultCfg, isCorner = false, zDoorOffset = 0, hasJoyero = false, hasPantografo = false } = opts;
 
     const group = new THREE.Group();
     group.position.set(cx, cyBase, cz);
@@ -937,8 +949,13 @@
           moduleInfo: modInfo
         });
       }
+      if (hasJoyero) {
+        const jY = totalDrawersH + 0.065;
+        addCadBox(bayW - 0.04, 0.075, bayD - 0.06, 0, jY, 0.015, { glass: true, accent: true, parent: group, explode: [0, 0, 0.26], moduleInfo: modInfo });
+        addCadBox(bayW - 0.06, 0.014, bayD - 0.08, 0, jY + 0.01, 0.015, { accent: true, parent: group, explode: [0, 0, 0.28], moduleInfo: modInfo });
+      }
       // Tapa sobre cajonera + entrepaños superiores
-      addCadBox(bayW - 0.01, 0.018, bayD - 0.03, 0, totalDrawersH + 0.02, 0, { parent: group, moduleInfo: modInfo });
+      addCadBox(bayW - 0.01, 0.018, bayD - 0.03, 0, totalDrawersH + (hasJoyero ? 0.12 : 0.02), 0, { parent: group, moduleInfo: modInfo });
       const remH = bayH - (totalDrawersH + 0.04);
       if (remH > 0.45) {
         addCadBox(bayW - 0.01, 0.018, bayD - 0.04, 0, totalDrawersH + 0.02 + remH * 0.45, 0, { parent: group, moduleInfo: modInfo });
@@ -984,15 +1001,31 @@
       }
       addCadBox(bayW - 0.01, 0.018, bayD - 0.03, 0, totalH + 0.02, 0, { parent: group, moduleInfo: modInfo });
       addCadBox(bayW - 0.02, 0.022, 0.022, 0, bayH - 0.12, 0.04, { accent: true, parent: group, moduleInfo: modInfo });
+    } else if (type === "pantalonero") {
+      const pCount = Math.max(5, Math.min(8, count || 6));
+      modInfo.title = `Pantalonero Extraíble (${pCount} Varillas)`;
+      modInfo.desc = `Bastidor telescópico extraíble con ${pCount} varillas antiderrapantes + tubo colgador superior${doorTxt}.`;
+      const rackY = bayH * 0.48;
+      addCadBox(bayW - 0.04, 0.024, bayD - 0.06, 0, rackY, 0.02, { accent: true, parent: group, explode: [0, 0, 0.22], moduleInfo: modInfo });
+      for (let pr = 0; pr < pCount; pr++) {
+        const px = -bayW * 0.36 + (pr * (bayW * 0.72)) / Math.max(1, pCount - 1);
+        addCadBox(0.014, 0.014, bayD - 0.08, px, rackY + 0.014, 0.02, { accent: true, parent: group, explode: [0, 0, 0.22], moduleInfo: modInfo });
+      }
+      addCadBox(bayW - 0.01, 0.018, bayD - 0.03, 0, rackY + 0.05, 0, { parent: group, moduleInfo: modInfo });
+      addCadBox(bayW - 0.02, 0.022, 0.022, 0, bayH - 0.12, 0.04, { accent: true, parent: group, moduleInfo: modInfo });
     } else if (type === "colgador_largo") {
       modInfo.title = "Colgador Largo (Vestidos & Abrigos)";
       modInfo.desc = `Claro vertical libre para vestidos de gala, abrigos y trajes largos${doorTxt}.`;
       addCadBox(bayW - 0.02, 0.022, 0.022, 0, bayH - 0.12, 0.04, { accent: true, parent: group, moduleInfo: modInfo });
     } else {
-      modInfo.title = "Doble Tubo de Colgado";
+      modInfo.title = hasPantografo ? "Doble Tubo c/ Pantógrafo Hidráulico" : "Doble Tubo de Colgado";
       modInfo.desc = `Tubo ovalado cromado superior (camisas/sacos) e inferior (pantalones/faldas) con divisor intermedio${doorTxt}.`;
       const midY = bayH * 0.52;
       addCadBox(bayW - 0.02, 0.022, 0.022, 0, bayH - 0.12, 0.04, { accent: true, parent: group, moduleInfo: modInfo });
+      if (hasPantografo) {
+        addCadBox(0.018, 0.44, 0.022, -bayW / 2 + 0.04, bayH - 0.34, 0.04, { accent: true, parent: group, moduleInfo: modInfo });
+        addCadBox(0.018, 0.44, 0.022, bayW / 2 - 0.04, bayH - 0.34, 0.04, { accent: true, parent: group, moduleInfo: modInfo });
+      }
       addCadBox(bayW - 0.02, 0.022, 0.022, 0, midY - 0.10, 0.04, { accent: true, parent: group, moduleInfo: modInfo });
       addCadBox(bayW - 0.01, 0.018, bayD - 0.04, 0, midY, 0, { parent: group, moduleInfo: modInfo });
     }
@@ -1021,7 +1054,12 @@
     const extras = p.extras || [];
     const tieneEspejo = extras.includes("espejo");
     const tieneZapatera = extras.includes("zapatera");
+    const tienePantalonero = extras.includes("pantalonero");
+    const tieneJoyero = extras.includes("joyero");
+    const tieneLED = extras.includes("led");
     const sub = p.subtipo || "CLOSET_ABATIBLE";
+    const doorMode = p.closetDoorMode && p.closetDoorMode !== "auto" ? p.closetDoorMode : null;
+    const isCorredizo = doorMode ? doorMode === "corrediza" : sub === "CLOSET_CORREDIZO";
 
     // Zócalo, piso, techo y fondo trasero
     addCadBox(L - 0.02, zoclo, D - 0.04, 0, zoclo / 2, -0.02, { accent: true, explode: [0, -0.14, 0] });
@@ -1029,18 +1067,26 @@
     addCadBox(L, t, D, 0, H - t / 2, 0, { explode: [0, 0.22, 0] });
     addCadBox(L, H - zoclo, 0.012, 0, zoclo + (H - zoclo) / 2, -D / 2 + 0.006, { explode: [0, 0, -0.25] });
 
-    // Divisores verticales
+    // Divisores verticales + perfil LED 3000K opcional
     for (let i = 0; i <= nBays; i++) {
       const x = -L / 2 + t / 2 + i * (bayW + t);
       const isOuter = i === 0 || i === nBays;
       addCadBox(t, H - zoclo - t, D, x, zoclo + (H - zoclo) / 2, 0, {
         explode: [isOuter ? (i === 0 ? -0.22 : 0.22) : 0, 0, 0]
       });
+      if (tieneLED && i < nBays) {
+        addCadBox(0.012, maleteroY - zoclo - 0.06, 0.012, x + 0.014, zoclo + (maleteroY - zoclo) / 2, D / 2 - 0.02, { accent: true });
+      }
+    }
+
+    if (isCorredizo) {
+      addCadBox(L - 0.01, 0.026, 0.046, 0, maleteroY - 0.018, D / 2 + 0.022, { accent: true });
+      addCadBox(L - 0.01, 0.018, 0.046, 0, zoclo + t + 0.009, D / 2 + 0.022, { accent: true });
     }
 
     // Maletero superior corrido (con toggle de puertas)
     const malCustom = bayCustomizations["closet_maletero"] || {};
-    const malDoor = malCustom.door !== undefined ? malCustom.door : (sub === "CLOSET_ABIERTO" ? "none" : "abatible");
+    const malDoor = malCustom.door !== undefined ? malCustom.door : (doorMode === "none" || (!doorMode && sub === "CLOSET_ABIERTO") ? "none" : (doorMode === "cristal" ? "cristal" : "abatible"));
     const malInfo = {
       id: "closet_maletero",
       zone: "Zona Superior (Piso a Techo)",
@@ -1074,15 +1120,22 @@
       const isCenter = b === Math.floor(nBays / 2);
       const isLast = b === nBays - 1;
 
-      let defDoor = "abatible";
-      if (sub === "CLOSET_ABIERTO") defDoor = "none";
-      else if (sub === "CLOSET_MIXTO" && isCenter) defDoor = "none";
-      else if (tieneEspejo) defDoor = "espejo";
+      let defDoor = doorMode || "abatible";
+      if (!doorMode) {
+        if (sub === "CLOSET_ABIERTO") defDoor = "none";
+        else if (sub === "CLOSET_MIXTO" && isCenter) defDoor = "none";
+        else if (tieneEspejo) defDoor = "espejo";
+        else if (isCorredizo) defDoor = "corrediza";
+      } else if (tieneEspejo && doorMode === "abatible") {
+        defDoor = "espejo";
+      }
 
       const defaultCfg = isCenter
         ? { type: "cajones", count: 4, door: defDoor }
         : isLast
         ? { type: tieneZapatera ? "zapatera" : "entrepanos", count: tieneZapatera ? 5 : 4, door: defDoor }
+        : (b === 0 && tienePantalonero)
+        ? { type: "pantalonero", count: 6, door: defDoor }
         : { type: "colgador_doble", count: 2, door: defDoor };
 
       buildClosetBay({
@@ -1096,7 +1149,8 @@
         bayKey: `closet_bay_${b}`,
         zone: `Bahía ${b + 1} (${b === 0 ? "Izquierda" : isLast ? "Derecha" : "Central"})`,
         defaultCfg: defaultCfg,
-        zDoorOffset: sub === "CLOSET_CORREDIZO" ? (b % 2) * 0.024 : 0
+        hasJoyero: tieneJoyero && isCenter,
+        zDoorOffset: (isCorredizo || defDoor === "corrediza") ? (b % 2) * 0.024 : 0
       });
     }
   }
@@ -1128,7 +1182,9 @@
     const tieneCajonera = extras.includes("cajonera_softclose") || true;
     const tieneZapateras = extras.includes("zapateras_pro") || extras.includes("zapatera");
     const tieneLED = extras.includes("led_vertical") || extras.includes("led");
-    const defDoor = sub === "WALKIN_CRISTAL" ? "cristal" : "none";
+    const tienePantografo = extras.includes("pantografo");
+    const walkinDoorMode = p.walkinDoorMode && p.walkinDoorMode !== "auto" ? p.walkinDoorMode : null;
+    const defDoor = walkinDoorMode || (sub === "WALKIN_CRISTAL" ? "cristal" : "none");
 
     const zBack = -1.0;
     const wallW = L;
@@ -1181,17 +1237,17 @@
     // Bahías del muro posterior — TODAS posicionadas en cz = zBack (-1.0)
     for (let b = 0; b < nBays; b++) {
       const cx = -wallW / 2 + t + bayW / 2 + b * (bayW + t);
-      const isLeftCorner = b === 0 && (sub === "WALKIN_L" || sub === "WALKIN_ISLA" || sub === "WALKIN_CRISTAL");
-      const isRightCorner = b === nBays - 1 && sub === "WALKIN_ISLA";
+      const isLeftCorner = b === 0 && hasLeftWing;
+      const isRightCorner = b === nBays - 1 && hasRightWing;
       const isCornerBay = isLeftCorner || isRightCorner;
       const isDrawerBay = sub === "WALKIN_L" ? b === 1 : b === Math.floor(nBays / 2);
 
       let defaultCfg = { type: "colgador_doble", count: 2, door: defDoor };
       if (isDrawerBay && tieneCajonera) {
         defaultCfg = { type: "cajones", count: 4, door: defDoor };
-      } else if (b === nBays - 1 && tieneZapateras && sub !== "WALKIN_ISLA") {
+      } else if (b === nBays - 1 && tieneZapateras && !hasRightWing) {
         defaultCfg = { type: "zapatera", count: 5, door: defDoor };
-      } else if (tieneVestidos && b === nBays - 1 && sub !== "WALKIN_ISLA") {
+      } else if (tieneVestidos && b === nBays - 1 && !hasRightWing) {
         defaultCfg = { type: "colgador_largo", count: 1, door: defDoor };
       }
 
@@ -1206,6 +1262,8 @@
         bayKey: `walkin_wall_${b}`,
         zone: `Muro Fondo · Bahía ${b + 1}`,
         defaultCfg: defaultCfg,
+        hasJoyero: isDrawerBay,
+        hasPantografo: tienePantografo && !isCornerBay,
         isCorner: isCornerBay
       });
     }
@@ -1225,14 +1283,17 @@
       for (let oi = 0; oi <= nOppBays; oi++) {
         const ox = -oppW / 2 + t / 2 + oi * (oppBayW + t);
         addCadBox(t, H - zoclo - t, D, ox, zoclo + (H - zoclo) / 2, zOpp, { explode: [0, 0, 0.15] });
+        if (tieneLED && oi > 0 && oi < nOppBays) {
+          addCadBox(0.012, maleteroY - zoclo - 0.06, 0.012, ox + 0.014, zoclo + (maleteroY - zoclo) / 2, zOpp - D / 2 + 0.02, { accent: true });
+        }
       }
       for (let ob = 0; ob < nOppBays; ob++) {
         const ox = -oppW / 2 + t + oppBayW / 2 + ob * (oppBayW + t);
         const defOpp = ob === Math.floor(nOppBays / 2)
-          ? { type: "entrepanos", count: 5, door: "none" }
+          ? { type: "entrepanos", count: 5, door: defDoor }
           : ob === 0
-          ? { type: "colgador_largo", count: 1, door: "none" }
-          : { type: "colgador_doble", count: 2, door: "none" };
+          ? { type: "colgador_largo", count: 1, door: defDoor }
+          : { type: "colgador_doble", count: 2, door: defDoor };
 
         buildClosetBay({
           cx: ox,
@@ -1244,6 +1305,7 @@
           bayD: D - 0.02,
           bayKey: `walkin_opp_${ob}`,
           zone: `Muro Frente · Bahía ${ob + 1}`,
+          hasPantografo: tienePantografo,
           defaultCfg: defOpp
         });
       }
@@ -2934,10 +2996,15 @@
     const H = Number(p.alto || 0.65);
     const D = Number(p.fondo || 0.5);
     const sub = p.subtipo || "VANITY_1_SENO";
+    const extras = Array.isArray(p.extras) ? p.extras : [];
     const yBottom = 0.28;
-    const cols = sub === "VANITY_DOBLE" || L >= 1.5 ? 2 : 1;
+    const cols = p.vanityBasins === "2" ? 2 : p.vanityBasins === "1" ? 1 : (sub === "VANITY_DOBLE" || L >= 1.5 ? 2 : 1);
     const colW = L / cols;
     const t = 0.018;
+    const hasStone = extras.includes("cubierta_piedra_bn");
+    const mirrorMode = (p.vanityMirrorMode && p.vanityMirrorMode !== "auto")
+      ? p.vanityMirrorMode
+      : (extras.includes("botiquin_espejo") ? "botiquin" : (extras.includes("espejo_led_bn") ? "espejo_led" : "simple"));
 
     // Casco externo hidrófugo RH
     addCadBox(L, t, D, 0, yBottom + t / 2, -0.3);
@@ -3006,22 +3073,48 @@
       registerModule(modInfo);
     }
 
-    // Cubierta piedra
-    addCadBox(L + 0.04, 0.04, D + 0.03, 0, yBottom + H + 0.02, -0.29, { accent: true, explode: [0, 0.14, 0] });
+    // Cubierta piedra vs cubierta melamina RH al paño
+    if (hasStone) {
+      addCadBox(L + 0.04, 0.04, D + 0.03, 0, yBottom + H + 0.02, -0.29, { glass: true, accent: true, explode: [0, 0.14, 0] });
+    } else {
+      addCadBox(L, 0.022, D, 0, yBottom + H + 0.011, -0.30, { accent: true, explode: [0, 0.12, 0] });
+    }
 
-    // Espejo LED (fijo)
+    // Zona Superior: Gabinete Botiquín Espejo (15cm) vs Espejo Touch LED vs Espejo Simple
+    const espejoW = L * 0.88;
+    const espejoH = 0.88;
+    const espejoY = yBottom + H + 0.72;
     const espejoInfo = {
       id: "vanity_espejo",
-      zone: "Zona Superior",
-      title: "🪞 Espejo Touch LED Antivaho (Fijo)",
-      desc: "Espejo de 4mm con halo LED cálido 3000K perimetral, botón touch capacitivo y película antivaho.",
+      zone: "Zona Superior Baño",
+      title: mirrorMode === "botiquin"
+        ? "🗄️ Gabinete Botiquín Oculto c/ Puerta Espejo (15cm)"
+        : mirrorMode === "espejo_led"
+        ? "✨ Espejo Touch LED 3000K Retroiluminado Antivaho"
+        : "🪞 Espejo Flotado 4mm Canto Pulido",
+      desc: mirrorMode === "botiquin"
+        ? "Gabinete superior de 15 cm de fondo con entrepaños para medicamentos y puertas con luna espejo 4 mm."
+        : mirrorMode === "espejo_led"
+        ? "Espejo de 4mm con halo LED cálido 3000K perimetral, botón touch y película antivaho."
+        : "Espejo arquitectónico 4 mm sellado antihumedad montado sobre bastidor oculto.",
       schemaKey: "fixed",
       configurable: false,
-      type: "espejo",
+      type: mirrorMode,
       count: 1,
       door: "none"
     };
-    addCadBox(L * 0.88, 0.9, 0.02, 0, yBottom + H + 0.72, -0.52, { glass: true, accent: true, moduleInfo: espejoInfo });
+    if (mirrorMode === "botiquin") {
+      const botD = 0.15;
+      const botZ = -0.30 - D / 2 + botD / 2;
+      addCadBox(espejoW, espejoH, botD, 0, espejoY, botZ, { parent: rootGroup, moduleInfo: espejoInfo });
+      addCadBox(espejoW - 0.03, 0.016, botD - 0.03, 0, espejoY, botZ, { accent: true, moduleInfo: espejoInfo });
+      addCadBox(espejoW, espejoH, 0.018, 0, espejoY, botZ + botD / 2 + 0.01, { glass: true, accent: true, explode: [0, 0, 0.24], moduleInfo: espejoInfo });
+    } else {
+      if (mirrorMode === "espejo_led") {
+        addCadBox(espejoW + 0.02, espejoH + 0.02, 0.014, 0, espejoY, -0.535, { accent: true, moduleInfo: espejoInfo });
+      }
+      addCadBox(espejoW, espejoH, 0.02, 0, espejoY, -0.52, { glass: true, accent: mirrorMode === "espejo_led", moduleInfo: espejoInfo });
+    }
     registerModule(espejoInfo);
   }
 
@@ -3164,33 +3257,26 @@
       return;
     }
 
-    const lambrinInfo = {
-      id: "tv_lambrin_panel",
-      zone: "Muro Principal",
-      title: "🪵 Panel Respaldo en Melamina + Bastidor Pasacables",
-      desc: "Respaldo modular en tablero de melamina 16/18 mm con cámara trasera para ocultar cables HDMI y contactos.",
-      schemaKey: "fixed",
-      configurable: false,
-      type: "lambrin",
-      count: 1,
-      door: "none"
-    };
-    addCadBox(L, H, 0.03, 0, H / 2, -0.45, { moduleInfo: lambrinInfo });
-    for (let i = 0; i < 6; i++) {
-      addCadBox(0.035, H - 0.04, 0.03, -L / 2 + 0.05 + i * 0.075, H / 2, -0.42, { accent: true, moduleInfo: lambrinInfo });
-    }
-    registerModule(lambrinInfo);
+    const extras = Array.isArray(p.extras) ? p.extras : [];
+    const tvBackdrop = p.tvBackdrop || (extras.includes("cubierta_piedra_tv") ? "mix_stone" : "fluted_full");
+    const tvTowers = p.tvTowers || ((extras.includes("torres_vitrina_tv") || sub === "TV_PUENTE_LIBRERO") ? "both" : (sub === "TV_VITRINA" ? "right" : "none"));
+    const tvMount = p.tvConsoleMount || "floating";
+    const hasFireplace = extras.includes("chimenea_led") || Boolean(p.tvFireplace);
+    const hasBridge = sub === "TV_PUENTE_LIBRERO" || extras.includes("repisas_puente_tv") || Boolean(p.tvBridge);
+    const hasLed = extras.includes("halo_led");
+    const hasStoneTop = extras.includes("cubierta_piedra_tv");
+    const isHomeOffice = sub === "TV_HOME_OFFICE";
 
-    function buildConsolaBays(totalConsolaW, yBottom, hBox, dBox, zBox, keyPrefix, zonePrefix) {
+    function buildConsolaBays(totalConsolaW, yBottom, hBox, dBox, zBox, keyPrefix, zonePrefix, centerX = 0) {
       const nBays = Math.max(2, Math.min(4, Math.round(totalConsolaW / 0.82)));
       const bayW = totalConsolaW / nBays;
       const t = 0.016;
 
-      addCadBox(totalConsolaW, t, dBox, 0, yBottom + t / 2, zBox);
-      addCadBox(totalConsolaW, t, dBox, 0, yBottom + hBox - t / 2, zBox, { accent: true });
+      addCadBox(totalConsolaW, t, dBox, centerX, yBottom + t / 2, zBox);
+      addCadBox(totalConsolaW, t, dBox, centerX, yBottom + hBox - t / 2, zBox, { accent: true });
 
       for (let b = 0; b < nBays; b++) {
-        const cx = -totalConsolaW / 2 + bayW / 2 + b * bayW;
+        const cx = centerX - totalConsolaW / 2 + bayW / 2 + b * bayW;
         const bayKey = `${keyPrefix}_${b}`;
         const custom = bayCustomizations[bayKey] || {};
         const type = custom.type || (b === Math.floor(nBays / 2) ? "entrepanos_tv" : "cajones_tv");
@@ -3247,8 +3333,92 @@
       }
     }
 
+    function buildTvSideTower(tx, tW, tH, tD, bayKey, zoneLbl, defDoor) {
+      const t = 0.016;
+      const custom = bayCustomizations[bayKey] || {};
+      const type = custom.type || "entrepanos_tv_torre";
+      const count = Number(custom.count !== undefined ? custom.count : (type === "cajones_tv_torre" ? 3 : 5));
+      const door = custom.door !== undefined ? custom.door : defDoor;
+
+      const gTorre = new THREE.Group();
+      gTorre.position.set(tx, 0.06, -0.26);
+      rootGroup.add(gTorre);
+
+      addCadBox(t, tH, tD, -tW / 2 + t / 2, tH / 2, 0, { parent: gTorre });
+      addCadBox(t, tH, tD, tW / 2 - t / 2, tH / 2, 0, { parent: gTorre });
+      addCadBox(tW, t, tD, 0, t / 2, 0, { parent: gTorre });
+      addCadBox(tW, t, tD, 0, tH - t / 2, 0, { parent: gTorre });
+
+      const modInfo = {
+        id: bayKey,
+        zone: zoneLbl,
+        title: type === "cajones_tv_torre"
+          ? `Torre (${count} Cajones + Entrepaños)`
+          : `Torre ${door === "cristal" ? "Vitrina LED" : "Librero"} (${count} Entrepaños)`,
+        desc: `Columna lateral Sistema 32 con entrepaños regulables · ${getDoorLabel("tv_torre", door)}.`,
+        schemaKey: "tv_torre",
+        configurable: true,
+        type: type,
+        count: count,
+        door: door
+      };
+
+      if (type === "cajones_tv_torre") {
+        const dTotal = count * 0.20;
+        const dH = (dTotal - (count + 1) * 0.012) / count;
+        for (let r = 0; r < count; r++) {
+          addCadBox(tW - 0.04, dH, tD - 0.04, 0, 0.02 + r * (dH + 0.012) + dH / 2, 0.01, {
+            accent: true,
+            parent: gTorre,
+            explode: [0.18, 0, 0.15 + r * 0.04],
+            moduleInfo: modInfo
+          });
+        }
+        const remH = tH - dTotal - 0.04;
+        for (let s = 1; s <= 4; s++) {
+          addCadBox(tW - 0.04, 0.016, tD - 0.04, 0, dTotal + (remH / 5) * s, 0, { parent: gTorre, moduleInfo: modInfo });
+        }
+      } else {
+        const step = tH / (count + 1);
+        for (let s = 1; s <= count; s++) {
+          addCadBox(tW - 0.04, 0.016, tD - 0.04, 0, s * step, 0, {
+            glass: door === "cristal",
+            accent: door === "cristal" || hasLed,
+            parent: gTorre,
+            moduleInfo: modInfo
+          });
+        }
+      }
+
+      if (hasLed || door === "cristal") {
+        addCadBox(0.012, tH - 0.08, 0.012, -tW / 2 + 0.026, tH / 2, tD / 2 - 0.02, { accent: true, parent: gTorre, moduleInfo: modInfo });
+        addCadBox(0.012, tH - 0.08, 0.012, tW / 2 - 0.026, tH / 2, tD / 2 - 0.02, { accent: true, parent: gTorre, moduleInfo: modInfo });
+      }
+
+      addBayDoorLocal(tW, tH, tD, door, gTorre, modInfo, { explodeZ: 0.35 });
+      addModuleHitBox(tW, tH, tD, 0, tH / 2, 0, modInfo, gTorre);
+      registerModule(modInfo);
+    }
+
     if (sub === "BAR_CAVA") {
-      buildConsolaBays(L, 0.10, 0.81, 0.52, -0.18, "tv_bar", "Gabinete Bajo Bar");
+      const lambrinBarInfo = {
+        id: "tv_lambrin_panel",
+        zone: "Muro Principal",
+        title: "🪵 Panel Respaldo Bar Acanalado + Luz Cálida",
+        desc: "Respaldo modular en melamina 16/18 mm con listones arquitectónicos.",
+        schemaKey: "fixed",
+        configurable: false,
+        type: "lambrin",
+        count: 1,
+        door: "none"
+      };
+      addCadBox(L, H, 0.03, 0, H / 2, -0.45, { moduleInfo: lambrinBarInfo });
+      for (let i = 0; i < 6; i++) {
+        addCadBox(0.035, H - 0.04, 0.03, -L / 2 + 0.05 + i * 0.075, H / 2, -0.42, { accent: true, moduleInfo: lambrinBarInfo });
+      }
+      registerModule(lambrinBarInfo);
+
+      buildConsolaBays(L, 0.10, 0.81, 0.52, -0.18, "tv_bar", "Gabinete Bajo Bar", 0);
       addCadBox(L + 0.04, 0.04, 0.56, 0, 0.93, -0.16, { accent: true });
 
       const cavaInfo = {
@@ -3273,84 +3443,162 @@
       }
       registerModule(cavaInfo);
     } else {
-      const consW = sub === "TV_VITRINA" ? L - 0.56 : L * 0.92;
-      buildConsolaBays(consW, 0.32, 0.36, 0.38, -0.25, "tv_consola", "Consola Flotante");
+      const tW = Math.min(0.56, Math.max(0.46, L * 0.16));
+      const hasLeftT = tvTowers === "left" || tvTowers === "both";
+      const hasRightT = tvTowers === "right" || tvTowers === "both";
+      const deskW = isHomeOffice ? Math.min(1.15, Math.max(0.85, L * 0.30)) : 0;
+
+      const leftZoneEnd = -L / 2 + (hasLeftT ? tW + 0.02 : 0);
+      const rightZoneStart = L / 2 - (hasRightT ? tW + 0.02 : 0) - (isHomeOffice ? deskW + 0.02 : 0);
+      const mediaSpan = Math.max(1.1, rightZoneStart - leftZoneEnd);
+      const mediaCenterX = (leftZoneEnd + rightZoneStart) / 2;
+
+      const backdropLabel = tvBackdrop === "mix_stone"
+        ? "🪨 Mixto Arquitectónico: Lambrín + Losa Piedra + Pasacables"
+        : tvBackdrop === "clean_floating"
+        ? "✨ Panel Liso Flotado + Bastidor Pasacables"
+        : "🪵 Lambrín Acanalado Completo + Bastidor Pasacables";
+      const lambrinInfo = {
+        id: "tv_lambrin_panel",
+        zone: "Muro Principal TV",
+        title: backdropLabel,
+        desc: "Respaldo modular en tablero 16/18 mm con cámara trasera para ocultar cables HDMI y contactos.",
+        schemaKey: "fixed",
+        configurable: false,
+        type: tvBackdrop,
+        count: 1,
+        door: "none"
+      };
+
+      const panelW = mediaSpan * 0.98;
+      if (tvBackdrop === "mix_stone") {
+        const fluteW = panelW * 0.38;
+        const stoneW = panelW * 0.60;
+        const fluteX = mediaCenterX - panelW / 2 + fluteW / 2;
+        const stoneX = mediaCenterX + panelW / 2 - stoneW / 2;
+        addCadBox(fluteW, H, 0.03, fluteX, H / 2, -0.45, { moduleInfo: lambrinInfo });
+        const nSlats = Math.max(5, Math.floor(fluteW / 0.065));
+        for (let i = 0; i < nSlats; i++) {
+          const sx = fluteX - fluteW / 2 + 0.03 + i * (fluteW / nSlats);
+          addCadBox(0.028, H - 0.04, 0.026, sx, H / 2, -0.422, { accent: true, moduleInfo: lambrinInfo });
+        }
+        addCadBox(stoneW, H - 0.06, 0.028, stoneX, H / 2, -0.44, { glass: true, accent: true, moduleInfo: lambrinInfo });
+      } else if (tvBackdrop === "fluted_full") {
+        addCadBox(panelW, H, 0.03, mediaCenterX, H / 2, -0.45, { moduleInfo: lambrinInfo });
+        const nSlats = Math.max(10, Math.floor(panelW / 0.075));
+        for (let i = 0; i < nSlats; i++) {
+          const sx = mediaCenterX - panelW / 2 + 0.035 + i * ((panelW - 0.07) / Math.max(1, nSlats - 1));
+          addCadBox(0.026, H - 0.04, 0.024, sx, H / 2, -0.422, { accent: true, moduleInfo: lambrinInfo });
+        }
+      } else {
+        addCadBox(panelW, H - 0.08, 0.032, mediaCenterX, H / 2, -0.44, { accent: true, moduleInfo: lambrinInfo });
+      }
+
+      if (hasLed) {
+        addCadBox(0.014, H - 0.12, 0.016, mediaCenterX - panelW / 2 - 0.012, H / 2, -0.435, { accent: true, moduleInfo: lambrinInfo });
+        addCadBox(0.014, H - 0.12, 0.016, mediaCenterX + panelW / 2 + 0.012, H / 2, -0.435, { accent: true, moduleInfo: lambrinInfo });
+      }
+      registerModule(lambrinInfo);
+
+      const consW = mediaSpan * ((hasLeftT || hasRightT || isHomeOffice) ? 0.96 : 0.92);
+      const yCons = tvMount === "floor" ? 0.08 : 0.28;
+      const hCons = 0.34;
+      const dCons = Math.min(0.46, Math.max(0.36, D));
+      if (tvMount === "floor") {
+        addCadBox(consW - 0.04, 0.08, dCons - 0.05, mediaCenterX, 0.04, -0.26, { accent: true });
+      } else if (hasLed) {
+        addCadBox(consW * 0.92, 0.014, 0.018, mediaCenterX, yCons - 0.012, -0.20, { accent: true });
+      }
+
+      buildConsolaBays(consW, yCons, hCons, dCons, -0.25, "tv_consola", "Consola TV", mediaCenterX);
+
+      if (hasStoneTop) {
+        addCadBox(consW + 0.02, 0.032, dCons + 0.02, mediaCenterX, yCons + hCons + 0.016, -0.245, { glass: true, accent: true, explode: [0, 0.14, 0] });
+      }
+
+      if (hasFireplace) {
+        const fpW = Math.min(1.45, consW * 0.56);
+        const fpH = 0.28;
+        const fpY = yCons + hCons + (hasStoneTop ? 0.04 : 0.02) + fpH / 2 + 0.02;
+        const fpInfo = {
+          id: "tv_chimenea_led",
+          zone: "Chimenea Eléctrica Lineal",
+          title: "🔥 Chimenea Eléctrica Lineal Empotrada LED",
+          desc: "Hogar lineal decorativo de llama LED multicolor con nicho térmico bajo TV.",
+          schemaKey: "fixed",
+          configurable: false,
+          type: "chimenea",
+          count: 1,
+          door: "none"
+        };
+        addCadBox(fpW + 0.06, fpH + 0.04, 0.18, mediaCenterX, fpY, -0.34, { accent: true, moduleInfo: fpInfo });
+        addCadBox(fpW - 0.04, fpH - 0.05, 0.03, mediaCenterX, fpY, -0.25, { glass: true, accent: true, moduleInfo: fpInfo });
+        addCadBox(fpW * 0.78, 0.025, 0.02, mediaCenterX, fpY - fpH * 0.22, -0.24, { accent: true, moduleInfo: fpInfo });
+        registerModule(fpInfo);
+      }
 
       const tvInfo = {
         id: "tv_pantalla",
         zone: "Centro de Entretenimiento",
         title: "📺 Pantalla TV (Referencia de Montaje)",
-        desc: "Referencia visual para pantalla 55\"–75\" con canaleta interior oculta de cables.",
+        desc: "Referencia visual para pantalla 55\"–85\" con canaleta interior oculta de cables.",
         schemaKey: "fixed",
         configurable: false,
         type: "tv",
         count: 1,
         door: "none"
       };
-      addCadBox(Math.min(1.65, consW * 0.65), 0.92, 0.04, sub === "TV_VITRINA" ? -0.24 : 0.05, 1.34, -0.39, { accent: true, moduleInfo: tvInfo });
+      const tvW = Math.min(1.70, mediaSpan * 0.62);
+      const tvY = hasFireplace ? Math.min(H - 0.62, 1.50) : 1.34;
+      addCadBox(tvW, 0.90, 0.04, mediaCenterX, tvY, -0.39, { accent: true, moduleInfo: tvInfo });
       registerModule(tvInfo);
 
-      if (sub === "TV_VITRINA") {
-        const bayKey = "tv_torre";
-        const custom = bayCustomizations[bayKey] || {};
-        const type = custom.type || "entrepanos_tv_torre";
-        const count = Number(custom.count !== undefined ? custom.count : (type === "cajones_tv_torre" ? 3 : 5));
-        const door = custom.door !== undefined ? custom.door : "cristal";
-
-        const tW = 0.54, tD = 0.38, tH = H - 0.12;
-        const gTorre = new THREE.Group();
-        gTorre.position.set(L / 2 - tW / 2 - 0.02, 0.06, -0.26);
-        rootGroup.add(gTorre);
-
-        addCadBox(0.016, tH, tD, -tW / 2 + 0.008, tH / 2, 0, { parent: gTorre });
-        addCadBox(0.016, tH, tD, tW / 2 - t / 2, tH / 2, 0, { parent: gTorre });
-        addCadBox(tW, 0.016, tD, 0, 0.008, 0, { parent: gTorre });
-        addCadBox(tW, 0.016, tD, 0, tH - 0.008, 0, { parent: gTorre });
-
-        const modInfo = {
-          id: bayKey,
-          zone: "Torre Lateral Almacenamiento",
-          title: type === "cajones_tv_torre"
-            ? `Torre (${count} Cajones + Entrepaños)`
-            : `Torre Almacenamiento (${count} Entrepaños)`,
-          desc: `Torre lateral Sistema 32 con entrepaños regulables · ${getDoorLabel("tv_torre", door)}.`,
-          schemaKey: "tv_torre",
-          configurable: true,
-          type: type,
-          count: count,
-          door: door
+      if (hasBridge) {
+        const brW = mediaSpan * 0.94;
+        const brY = Math.min(H - 0.16, hasFireplace ? 2.12 : 2.02);
+        const brInfo = {
+          id: "tv_puente_repisas",
+          zone: "Zona Superior TV",
+          title: "📐 Puente Arquitectónico & Repisa Volada LED",
+          desc: "Módulo puente superior + repisa flotante con iluminación LED cálida 3000K dirigida.",
+          schemaKey: "fixed",
+          configurable: false,
+          type: "puente",
+          count: 1,
+          door: "none"
         };
+        addCadBox(brW, 0.28, 0.30, mediaCenterX, brY, -0.29, { accent: true, explode: [0, 0.14, 0], moduleInfo: brInfo });
+        addCadBox(brW * 0.72, 0.03, 0.24, mediaCenterX, brY - 0.20, -0.31, { accent: true, moduleInfo: brInfo });
+        registerModule(brInfo);
+      }
 
-        if (type === "cajones_tv_torre") {
-          const dTotal = count * 0.20;
-          const dH = (dTotal - (count + 1) * 0.012) / count;
-          for (let r = 0; r < count; r++) {
-            addCadBox(tW - 0.04, dH, tD - 0.04, 0, 0.02 + r * (dH + 0.012) + dH / 2, 0.01, {
-              accent: true,
-              parent: gTorre,
-              explode: [0.18, 0, 0.15 + r * 0.04],
-              moduleInfo: modInfo
-            });
-          }
-          const remH = tH - dTotal - 0.04;
-          for (let s = 1; s <= 4; s++) {
-            addCadBox(tW - 0.04, 0.016, tD - 0.04, 0, dTotal + (remH / 5) * s, 0, { parent: gTorre, moduleInfo: modInfo });
-          }
-        } else {
-          const step = tH / (count + 1);
-          for (let s = 1; s <= count; s++) {
-            addCadBox(tW - 0.04, 0.016, tD - 0.04, 0, s * step, 0, {
-              glass: door === "cristal",
-              accent: door === "cristal",
-              parent: gTorre,
-              moduleInfo: modInfo
-            });
-          }
-        }
+      if (isHomeOffice) {
+        const deskX = rightZoneStart + 0.02 + deskW / 2;
+        const deskInfo = {
+          id: "tv_home_office",
+          zone: "Estación Home Office Lateral",
+          title: `💻 Escritorio Flotante Integrado (${Math.round(deskW * 100)} cm)`,
+          desc: "Cubierta de trabajo a 75 cm de altura con 2 cajones slim y librero vertical superior.",
+          schemaKey: "fixed",
+          configurable: false,
+          type: "desk",
+          count: 2,
+          door: "none"
+        };
+        addCadBox(deskW, 0.04, 0.52, deskX, 0.75, -0.18, { accent: true, moduleInfo: deskInfo });
+        addCadBox(deskW - 0.04, 0.14, 0.46, deskX, 0.66, -0.20, { moduleInfo: deskInfo });
+        addCadBox(0.036, 0.75, 0.52, deskX + deskW / 2 - 0.018, 0.375, -0.18, { accent: true, moduleInfo: deskInfo });
+        addCadBox(deskW * 0.88, 0.026, 0.26, deskX, 1.48, -0.31, { accent: true, moduleInfo: deskInfo });
+        addCadBox(deskW * 0.88, 0.026, 0.26, deskX, 1.88, -0.31, { accent: true, moduleInfo: deskInfo });
+        registerModule(deskInfo);
+      }
 
-        addBayDoorLocal(tW, tH, tD, door, gTorre, modInfo, { explodeZ: 0.35 });
-        addModuleHitBox(tW, tH, tD, 0, tH / 2, 0, modInfo, gTorre);
-        registerModule(modInfo);
+      const defDoor = (sub === "TV_VITRINA" || extras.includes("torres_vitrina_tv")) ? "cristal" : "abatible";
+      if (hasLeftT) {
+        buildTvSideTower(-L / 2 + tW / 2 + 0.01, tW, H - 0.12, 0.38, "tv_torre_izq", "Torre Vitrina Izquierda", defDoor);
+      }
+      if (hasRightT) {
+        buildTvSideTower(L / 2 - tW / 2 - 0.01, tW, H - 0.12, 0.38, "tv_torre", "Torre Vitrina Derecha", defDoor);
       }
     }
   }
@@ -3471,13 +3719,21 @@
       }
       inner += `<text x="${x0 + wPx / 2}" y="${y0 + hPx + 24}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="10" text-anchor="middle">SISTEMA CORREDIZO GRANERO · FRENO SOFT-CLOSE</text>`;
     } else if (p.categoria === "BANIO") {
-      const mirrorH = Math.min(130, hPx * 0.72);
-      const mirrorY = Math.max(drawY, y0 - mirrorH - 18);
-      inner += `<rect x="${x0 + wPx * 0.08}" y="${mirrorY}" width="${wPx * 0.84}" height="${mirrorH}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.5" stroke-dasharray="6,4"/>`;
-      inner += `<text x="${x0 + wPx / 2}" y="${mirrorY + mirrorH / 2}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="11" text-anchor="middle">ESPEJO RETROILUMINADO</text>`;
-      inner += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="2"/>`;
-      inner += `<line x1="${x0}" y1="${y0 + 12}" x2="${x0 + wPx}" y2="${y0 + 12}" stroke="${pal.svgAccent}" stroke-width="2"/>`;
       const vanCols = currentModulesCatalog.filter((m) => m.id.startsWith("vanity_col_"));
+      const cols2D = Math.max(1, vanCols.length);
+      const mirMode = (p.vanityMirrorMode && p.vanityMirrorMode !== "auto") ? p.vanityMirrorMode : (extras.includes("botiquin_espejo") ? "botiquin" : (extras.includes("espejo_led_bn") ? "espejo_led" : "simple"));
+      const mirrorH = Math.min(125, hPx * 0.72);
+      const mirrorY = Math.max(drawY, y0 - mirrorH - 22);
+      inner += `<rect x="${x0 + wPx * 0.08}" y="${mirrorY}" width="${wPx * 0.84}" height="${mirrorH}" fill="none" stroke="${mirMode === "simple" ? pal.svgMuted : pal.svgAccent}" stroke-width="1.6" stroke-dasharray="${mirMode === "botiquin" ? "none" : "6,4"}"/>`;
+      inner += `<text x="${x0 + wPx / 2}" y="${mirrorY + mirrorH / 2}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="10.5" font-weight="700" text-anchor="middle">${mirMode === "botiquin" ? "🗄️ BOTIQUÍN ESPEJO 15CM" : mirMode === "espejo_led" ? "✨ ESPEJO TOUCH LED" : "🪞 ESPEJO FLOTADO 4MM"}</text>`;
+      const colPxOv = wPx / cols2D;
+      for (let c = 0; c < cols2D; c++) {
+        const ox = x0 + colPxOv * (c + 0.5);
+        inner += `<rect x="${ox - 26}" y="${y0 - 14}" width="52" height="12" rx="3" fill="none" stroke="${pal.svgAccent}" stroke-width="1.4"/>`;
+        inner += `<text x="${ox}" y="${y0 - 17}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.2" text-anchor="middle">OVALÍN ${c + 1}</text>`;
+      }
+      inner += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="2"/>`;
+      inner += `<line x1="${x0}" y1="${y0 + 12}" x2="${x0 + wPx}" y2="${y0 + 12}" stroke="${extras.includes("cubierta_piedra_bn") ? pal.svgAccent : pal.svgMuted}" stroke-width="${extras.includes("cubierta_piedra_bn") ? "3" : "1.5"}"/>`;
       const nCols = Math.max(1, vanCols.length);
       const colPx = wPx / nCols;
       vanCols.forEach((mod, idx) => {
@@ -3648,20 +3904,74 @@
         inner += `<text x="${x0 + wPx / 2}" y="${y0 + hPx + 40}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="9.5" font-weight="700" text-anchor="middle">${wingNote} (${hasSideUppers ? "CON ALACENAS FLOTANTES" + microSideTxt : "SOLO BAJOS EN RETORNO"})</text>`;
       }
     } else if (p.categoria === "TV_ROOM") {
+      const sub2d = p.subtipo || "TV_LAMBRIN";
+      const ext2d = Array.isArray(p.extras) ? p.extras : [];
       inner += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="1.8"/>`;
-      const nLines = Math.max(10, Math.round(wPx / 18));
-      for (let i = 1; i < nLines; i++) {
-        if (i < nLines * 0.25 || i > nLines * 0.78) {
-          const lx = x0 + (wPx / nLines) * i;
-          inner += `<line x1="${lx}" y1="${y0}" x2="${lx}" y2="${y0 + hPx}" stroke="${pal.svgMuted}" stroke-width="0.9"/>`;
+
+      if (sub2d === "PERCHERO_MUDROOM" || sub2d === "CELOSIA") {
+        const bW = wPx * 0.70, tW2d = wPx * 0.30;
+        const malH = hPx * 0.18, bH2d = hPx * 0.22;
+        inner += `<line x1="${x0 + bW}" y1="${y0}" x2="${x0 + bW}" y2="${y0 + hPx}" stroke="${pal.svgStroke}" stroke-width="1.6"/>`;
+        inner += `<rect x="${x0}" y="${y0}" width="${bW}" height="${malH}" fill="none" stroke="${pal.svgStroke}" stroke-width="1.3"/>`;
+        inner += `<text x="${x0 + bW / 2}" y="${y0 + malH * 0.6}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">MALETERO SUPERIOR</text>`;
+        inner += `<text x="${x0 + bW / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">🧥 GANCHOS PERCHERO + LAMBRÍN</text>`;
+        inner += `<rect x="${x0}" y="${y0 + hPx - bH2d}" width="${bW}" height="${bH2d}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.5"/>`;
+        inner += `<text x="${x0 + bW / 2}" y="${y0 + hPx - bH2d * 0.42}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">BANCA ZAPATERA 45 CM</text>`;
+        inner += `<text x="${x0 + bW + tW2d / 2}" y="${y0 + hPx * 0.52}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="9" font-weight="700" text-anchor="middle">TORRE GUARDADO</text>`;
+      } else if (sub2d === "BAR_CAVA") {
+        inner += `<rect x="${x0}" y="${y0 + hPx * 0.62}" width="${wPx}" height="${hPx * 0.38}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="1.5"/>`;
+        inner += `<rect x="${x0 + wPx * 0.05}" y="${y0 + hPx * 0.10}" width="${wPx * 0.42}" height="${hPx * 0.26}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.4"/>`;
+        inner += `<text x="${x0 + wPx * 0.26}" y="${y0 + hPx * 0.25}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">🍷 BOTELLERO CAVA</text>`;
+        inner += `<rect x="${x0 + wPx * 0.53}" y="${y0 + hPx * 0.08}" width="${wPx * 0.42}" height="${hPx * 0.50}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.4"/>`;
+        inner += `<text x="${x0 + wPx * 0.74}" y="${y0 + hPx * 0.34}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">✨ VITRINA COPAS</text>`;
+        inner += `<text x="${x0 + wPx / 2}" y="${y0 + hPx * 0.82}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">GABINETE BAJO BAR + CUBIERTA</text>`;
+      } else {
+        const tLeft = currentModulesCatalog.find((m) => m.id === "tv_torre_izq");
+        const tRight = currentModulesCatalog.find((m) => m.id === "tv_torre");
+        const hasOffice = sub2d === "TV_HOME_OFFICE";
+        const tLPx = tLeft ? wPx * 0.17 : 0;
+        const tRPx = tRight ? wPx * 0.17 : 0;
+        const offPx = hasOffice ? wPx * 0.24 : 0;
+        const mStart = x0 + tLPx;
+        const mW = Math.max(80, wPx - tLPx - tRPx - offPx);
+
+        const nLines = Math.max(8, Math.round(mW / 18));
+        for (let i = 1; i < nLines; i++) {
+          const lx = mStart + (mW / nLines) * i;
+          inner += `<line x1="${lx}" y1="${y0}" x2="${lx}" y2="${y0 + hPx}" stroke="${pal.svgMuted}" stroke-width="0.7" opacity="0.5"/>`;
         }
+        if (tLeft) {
+          inner += `<rect x="${x0}" y="${y0}" width="${tLPx - 2}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.6"/>`;
+          inner += `<text x="${x0 + tLPx / 2}" y="${y0 + hPx * 0.50}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="6.6" font-weight="700" text-anchor="middle">${tLeft.door === "cristal" ? "VITRINA IZQ" : "TORRE IZQ"}</text>`;
+        }
+        if (tRight) {
+          const rx = x0 + wPx - tRPx + 2;
+          inner += `<rect x="${rx}" y="${y0}" width="${tRPx - 2}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.6"/>`;
+          inner += `<text x="${rx + tRPx / 2}" y="${y0 + hPx * 0.50}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="6.6" font-weight="700" text-anchor="middle">${tRight.door === "cristal" ? "VITRINA DER" : "TORRE DER"}</text>`;
+        }
+        if (hasOffice) {
+          const ox = mStart + mW + 2;
+          inner += `<line x1="${ox}" y1="${y0 + hPx * 0.68}" x2="${ox + offPx - 4}" y2="${y0 + hPx * 0.68}" stroke="${pal.svgAccent}" stroke-width="3"/>`;
+          inner += `<text x="${ox + offPx / 2}" y="${y0 + hPx * 0.62}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">💻 ESCRITORIO</text>`;
+        }
+        if (sub2d === "TV_PUENTE_LIBRERO" || ext2d.includes("repisas_puente_tv")) {
+          inner += `<rect x="${mStart + 6}" y="${y0 + 6}" width="${mW - 12}" height="${hPx * 0.13}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.3"/>`;
+          inner += `<text x="${mStart + mW / 2}" y="${y0 + hPx * 0.10}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">📐 PUENTE &amp; REPISAS LED</text>`;
+        }
+        const tvW = mW * 0.58, tvH = hPx * 0.34;
+        const tvX = mStart + (mW - tvW) / 2, tvY = y0 + hPx * 0.24;
+        inner += `<rect x="${tvX}" y="${tvY}" width="${tvW}" height="${tvH}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
+        inner += `<text x="${tvX + tvW / 2}" y="${tvY + tvH / 2 + 4}" fill="${pal.svgStroke}" font-family="JetBrains Mono" font-size="10" text-anchor="middle">PANTALLA + PASACABLES</text>`;
+        if (ext2d.includes("chimenea_led")) {
+          inner += `<rect x="${mStart + mW * 0.24}" y="${y0 + hPx * 0.61}" width="${mW * 0.52}" height="${hPx * 0.09}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.5"/>`;
+          inner += `<text x="${mStart + mW / 2}" y="${y0 + hPx * 0.67}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.8" font-weight="700" text-anchor="middle">🔥 CHIMENEA LINEAL LED</text>`;
+        }
+        const cY = y0 + hPx * 0.74;
+        const consMods = currentModulesCatalog.filter((m) => m.id.startsWith("tv_consola_"));
+        const cTxt = `CONSOLA ${p.tvConsoleMount === "floor" ? "AL PISO" : "FLOTADA"} (${consMods.length || 3} MÓD)${ext2d.includes("cubierta_piedra_tv") ? " + PIEDRA" : ""}`;
+        inner += `<rect x="${mStart + 8}" y="${cY}" width="${mW - 16}" height="${hPx * 0.14}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="1.6"/>`;
+        inner += `<text x="${mStart + mW / 2}" y="${cY + hPx * 0.09}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="8.2" text-anchor="middle">${cTxt}</text>`;
       }
-      const tvW = wPx * 0.48, tvH = hPx * 0.36;
-      const tvX = x0 + (wPx - tvW) / 2, tvY = y0 + hPx * 0.24;
-      inner += `<rect x="${tvX}" y="${tvY}" width="${tvW}" height="${tvH}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
-      inner += `<text x="${tvX + tvW / 2}" y="${tvY + tvH / 2 + 4}" fill="${pal.svgStroke}" font-family="JetBrains Mono" font-size="11" text-anchor="middle">PANTALLA + PASACABLES</text>`;
-      const cY = y0 + hPx * 0.7;
-      inner += `<rect x="${x0 + wPx * 0.06}" y="${cY}" width="${wPx * 0.88}" height="${hPx * 0.14}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="1.8"/>`;
     } else {
       // CLOSET / WALKIN — lee la configuración REAL de cada bahía del muro principal
       const wallMods = currentModulesCatalog.filter((m) =>
@@ -3708,6 +4018,13 @@
             inner += `<line x1="${bx + 4}" y1="${sy}" x2="${bx + bayPx - 4}" y2="${sy}" stroke="${mod.type === "zapatera" ? pal.svgAccent : pal.svgStroke}" stroke-width="1.2"/>`;
           }
           inner += `<text x="${bx + bayPx / 2}" y="${bodyTop + 15}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="8" text-anchor="middle">${nS} ${mod.type === "zapatera" ? "ZAP." : "ENT."}</text>`;
+        } else if (mod.type === "pantalonero") {
+          for (let pr = 1; pr <= 5; pr++) {
+            const py = bodyTop + bodyH * 0.48 + pr * 7;
+            inner += `<line x1="${bx + 6}" y1="${py}" x2="${bx + bayPx - 6}" y2="${py}" stroke="${pal.svgAccent}" stroke-width="1.3"/>`;
+          }
+          inner += `<line x1="${bx + 8}" y1="${bodyTop + 20}" x2="${bx + bayPx - 8}" y2="${bodyTop + 20}" stroke="${pal.svgAccent}" stroke-width="2"/>`;
+          inner += `<text x="${bx + bayPx / 2}" y="${bodyTop + bodyH * 0.34}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.6" text-anchor="middle">PANTALONERO</text>`;
         } else if (mod.type === "colgador_largo") {
           inner += `<line x1="${bx + 8}" y1="${bodyTop + 20}" x2="${bx + bayPx - 8}" y2="${bodyTop + 20}" stroke="${pal.svgAccent}" stroke-width="2"/>`;
           inner += `<text x="${bx + bayPx / 2}" y="${bodyTop + bodyH * 0.55}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="8" text-anchor="middle">VESTIDOS</text>`;

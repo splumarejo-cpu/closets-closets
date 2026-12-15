@@ -286,15 +286,21 @@ window.CLOSETS_MASTER = {
       altoMax: 2.8,
       fondoDefault: 0.4,
       subtipos: [
-        { id: "TV_LAMBRIN", nombre: "Consola TV Flotante + Panel Respaldo Melamina", desc: "Consola suspendida c/ cajones o puertas abatibles y pasacables oculto" },
-        { id: "TV_VITRINA", nombre: "Centro de TV + Torres de Almacenamiento", desc: "Consola central + columnas laterales con entrepaños, cajones o vitrina" },
+        { id: "TV_LAMBRIN", nombre: "Muro TV Flotante + Lambrín & Chimenea", desc: "Consola suspendida, panel acanalado o losa piedra + chimenea lineal opcional" },
+        { id: "TV_VITRINA", nombre: "Centro TV Penthouse c/ Torres Vitrina LED", desc: "Consola central + torres laterales (izq/der/simétricas) con cristal fumé LED" },
+        { id: "TV_HOME_OFFICE", nombre: "Muro TV + Escritorio Home Office Integrado", desc: "Estación de entretenimiento con escritorio flotante lateral + librero vertical" },
+        { id: "TV_PUENTE_LIBRERO", nombre: "Puente Arquitectónico c/ Repisas Voladas", desc: "Torres simétricas + puente superior con repisas iluminadas LED 3000K" },
         { id: "PERCHERO_MUDROOM", nombre: "Perchero Recibidor (Mudroom) + Banca Zapatera", desc: "Banca inferior para calzado, panel con ganchos percheros, maletero y columna" },
         { id: "BAR_CAVA", nombre: "Gabinete Bar & Botellero Modular Sistema 32", desc: "Módulo bajo con cajones/puertas + cuadrícula portabotellas y copero" }
       ],
       opcionesExtra: [
         { id: "pasacables", nombre: "Bastidor Oculto Reforzado + Canaleta Pasacables p/ Pantalla", minMty: 1400, maxMty: 2400, minBou: 2500, maxBou: 3800, defaultActive: true },
-        { id: "ganchos_perchero", nombre: "Kit de Ganchos Percheros Dobles en Acero Negro Mate + Banca Reforzada", minMty: 1200, maxMty: 2100, minBou: 2400, maxBou: 3900 },
-        { id: "halo_led", nombre: "Iluminación LED Cálida 3000K en Repisas / Respaldo", minMty: 2200, maxMty: 3600, minBou: 4200, maxBou: 6800 }
+        { id: "halo_led", nombre: "Iluminación Halo LED Cálida 3000K en Panel, Consola & Vitrinas", minMty: 2200, maxMty: 3600, minBou: 4200, maxBou: 6800 },
+        { id: "chimenea_led", nombre: "Chimenea Eléctrica Lineal Empotrada bajo TV / Consola", minMty: 6500, maxMty: 9800, minBou: 9500, maxBou: 14500 },
+        { id: "cubierta_piedra_tv", nombre: "Losa Cuarzo / Sinterizado en Consola & Respaldo Mixto", minMty: 5800, maxMty: 9500, minBou: 9800, maxBou: 15500 },
+        { id: "torres_vitrina_tv", nombre: "Par de Torres Vitrina Simétricas Cristal Fumé + Iluminación LED", minMty: 5500, maxMty: 8900, minBou: 9500, maxBou: 14500 },
+        { id: "repisas_puente_tv", nombre: "Puente / Repisas Voladas Superiores con Perfil LED Oculto", minMty: 2900, maxMty: 4600, minBou: 4800, maxBou: 7600 },
+        { id: "ganchos_perchero", nombre: "Kit de Ganchos Percheros Dobles en Acero Negro Mate + Banca Reforzada", minMty: 1200, maxMty: 2100, minBou: 2400, maxBou: 3900 }
       ],
       rangosBase: {
         taller_mty: { min: 7500, max: 18500, refLargo: 2.2, minM2Extra: 3400, maxM2Extra: 4900 },
@@ -412,7 +418,7 @@ window.CLOSETS_MASTER = {
     }
 
     const sub = String(params.subtipo || "");
-    if (sub.includes("ISLA") || sub.includes("CRISTAL") || sub.includes("_U") || sub.includes("DOBLE")) {
+    if (sub.includes("ISLA") || sub.includes("CRISTAL") || sub.includes("_U") || sub.includes("DOBLE") || sub === "TV_VITRINA" || sub === "TV_PUENTE_LIBRERO" || sub === "TV_HOME_OFFICE") {
       precioBase *= 1.08;
     }
     precioBase = Math.round(precioBase / 500) * 500;
@@ -488,6 +494,24 @@ window.CLOSETS_MASTER = {
         const mLbl = "⚡ Nicho Microondas Aéreo Reforzado (Voladizo 38cm)";
         extrasDetalle.push(mLbl);
         extrasDesglose.push({ id: "microondas_aereo_3d", nombre: mLbl, precio: microCost });
+      }
+    } else if (cat.id === "TV_ROOM" && modsArr.length > 0) {
+      const tvTowers = modsArr.filter((m) => m.schemaKey === "tv_torre");
+      if (tvTowers.length >= 2 && !extrasSeleccionados.includes("torres_vitrina_tv")) {
+        const pairCost = gamaKey === "boutique_spgg" ? 12000 : 7200;
+        extrasTotal += pairCost;
+        const tLbl = "🏛️ Par de Torres Laterales Simétricas (3D)";
+        extrasDetalle.push(tLbl);
+        extrasDesglose.push({ id: "tv_torres_simetricas_3d", nombre: tLbl, precio: pairCost });
+      }
+    } else if ((cat.id === "CLOSET" || cat.id === "WALKIN") && modsArr.length > 0) {
+      const glassMirrorBays = modsArr.filter((m) => m.schemaKey === "closet_bay" && (m.door === "cristal" || m.door === "espejo")).length;
+      if (glassMirrorBays > 0 && !extrasSeleccionados.includes("espejo") && sub !== "WALKIN_CRISTAL") {
+        const gmCost = glassMirrorBays * (gamaKey === "boutique_spgg" ? 2400 : 1400);
+        extrasTotal += gmCost;
+        const gmLbl = `✨ ${glassMirrorBays} Módulo(s) c/ Frentes Cristal/Espejo (3D)`;
+        extrasDetalle.push(gmLbl);
+        extrasDesglose.push({ id: "frentes_cristal_espejo_3d", nombre: gmLbl, precio: gmCost });
       }
     }
 
@@ -826,6 +850,30 @@ window.CLOSETS_MASTER = {
       extras: ["zapatera", "pantalonero", "joyero"]
     },
     {
+      id: "closet_boutique_cristal_2027",
+      label: "✨ Clóset Boutique Cristal Fumé + LED 3000K + Joyero",
+      cat: "CLOSET",
+      sub: "CLOSET_ABATIBLE",
+      tier: "signature",
+      tierLabel: "Signature SP",
+      largo: 3.0,
+      alto: 2.5,
+      fondo: 0.6,
+      extras: ["zapatera", "pantalonero", "joyero", "led"]
+    },
+    {
+      id: "closet_corredizo_espejo_2027",
+      label: "🪞 Clóset Corredizo Riel Aluminio + Espejo 4mm (2.4m)",
+      cat: "CLOSET",
+      sub: "CLOSET_CORREDIZO",
+      tier: "contemporaneo",
+      tierLabel: "Contemporáneo",
+      largo: 2.4,
+      alto: 2.4,
+      fondo: 0.6,
+      extras: ["zapatera", "espejo", "led"]
+    },
+    {
       id: "walkin_escuadra_abierto",
       label: "👔 Vestidor Walk-in Abierto en Escuadra 'L'",
       cat: "WALKIN",
@@ -860,6 +908,18 @@ window.CLOSETS_MASTER = {
       alto: 2.4,
       fondo: 0.6,
       extras: ["led_vertical", "zapateras_pro", "isla"]
+    },
+    {
+      id: "walkin_paralelo_pareja_2027",
+      label: "👔 Pasillo Paralelo Él & Ella + Pantógrafo + LED (3.6m)",
+      cat: "WALKIN",
+      sub: "WALKIN_LINEAL_DOBLE",
+      tier: "contemporaneo",
+      tierLabel: "Contemporáneo",
+      largo: 3.6,
+      alto: 2.4,
+      fondo: 0.6,
+      extras: ["colgadores_dobles", "cajonera_softclose", "pantografo", "led_vertical"]
     },
 
     // === MUEBLES TV, PERCHEROS & ALMACENAMIENTO (6 MODELOS) ===
@@ -934,6 +994,54 @@ window.CLOSETS_MASTER = {
       alto: 2.4,
       fondo: 0.55,
       extras: ["halo_led"]
+    },
+    {
+      id: "tv_japandi_chimenea_2027",
+      label: "🔥 Japandi Nogal + Chimenea Lineal LED + Piedra",
+      cat: "TV_ROOM",
+      sub: "TV_LAMBRIN",
+      tier: "signature",
+      tierLabel: "Signature SP",
+      largo: 3.2,
+      alto: 2.4,
+      fondo: 0.42,
+      extras: ["pasacables", "halo_led", "chimenea_led", "cubierta_piedra_tv"]
+    },
+    {
+      id: "tv_penthouse_simetrico_2027",
+      label: "✨ Penthouse Simétrico: 2 Vitrinas Fumé + Puente LED",
+      cat: "TV_ROOM",
+      sub: "TV_VITRINA",
+      tier: "signature",
+      tierLabel: "Signature SP",
+      largo: 3.6,
+      alto: 2.4,
+      fondo: 0.42,
+      extras: ["pasacables", "halo_led", "torres_vitrina_tv", "repisas_puente_tv"]
+    },
+    {
+      id: "tv_home_office_studio_2027",
+      label: "💻 Muro TV + Escritorio Home Office + Librero",
+      cat: "TV_ROOM",
+      sub: "TV_HOME_OFFICE",
+      tier: "contemporaneo",
+      tierLabel: "Contemporáneo",
+      largo: 3.4,
+      alto: 2.4,
+      fondo: 0.45,
+      extras: ["pasacables", "halo_led", "repisas_puente_tv"]
+    },
+    {
+      id: "tv_puente_librero_2027",
+      label: "🏛️ Librero Puente Piso a Techo + Repisas Voladas",
+      cat: "TV_ROOM",
+      sub: "TV_PUENTE_LIBRERO",
+      tier: "contemporaneo",
+      tierLabel: "Contemporáneo",
+      largo: 3.0,
+      alto: 2.4,
+      fondo: 0.4,
+      extras: ["pasacables", "halo_led", "repisas_puente_tv"]
     },
 
     // === BAÑOS & VANITIES RH (3 MODELOS) ===

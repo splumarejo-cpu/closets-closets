@@ -125,10 +125,10 @@
   }
 }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261214_v34">
+  <link rel="stylesheet" href="styles.css?v=20261215_v36">
   <script src="js/three.min.js"></script>
   <script src="js/OrbitControls.js"></script>
-  <script src="js/catalogo-data.js?v=20261214_v34"></script>
+  <script src="js/catalogo-data.js?v=20261215_v36"></script>
 </head>
 <body>
 
@@ -529,6 +529,133 @@
           </div>
         </div>
 
+        <!-- AJUSTES RÁPIDOS DE MURO TV & ENTRETENIMIENTO (ARMADO LIBRE) -->
+        <div class="kitchen-quick-card" id="seniorTvControls" style="display:none;">
+          <div class="sqc-head">
+            <span>📺 Arma tu Muro TV / Sala a tu Gusto</span>
+            <small style="color:#64748b;font-weight:500;">Toca módulos en el 3D o personaliza tu diseño aquí</small>
+          </div>
+          <div id="sqcPanelTv" style="margin-top:8px;">
+            <div class="sqc-grid-clean">
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqtBackdropSelect">🪵 Fondo Arquitectónico</label>
+                <select class="sqc-select" id="sqtBackdropSelect">
+                  <option value="auto" selected>Auto (Según Acabado / Piedra)</option>
+                  <option value="fluted_full">🪵 Lambrín Acanalado Completo</option>
+                  <option value="mix_stone">🪨 Mixto: Lambrín + Losa Piedra</option>
+                  <option value="clean_floating">✨ Panel Liso Flotado Minimalista</option>
+                </select>
+              </div>
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqtTowersSelect">🏛️ Torres Vitrina / Librero</label>
+                <select class="sqc-select" id="sqtTowersSelect">
+                  <option value="auto" selected>Auto (Según Modelo)</option>
+                  <option value="none">Sin Torres Laterales</option>
+                  <option value="right">1 Torre Derecha</option>
+                  <option value="left">1 Torre Izquierda</option>
+                  <option value="both">✨ Simétricas Ambos Lados (×2)</option>
+                </select>
+              </div>
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqtConsoleMountSelect">📏 Montaje de Consola</label>
+                <select class="sqc-select" id="sqtConsoleMountSelect">
+                  <option value="floating" selected>Consola Flotada (28 cm del Piso)</option>
+                  <option value="floor">Al Piso con Zoclo Nivelador</option>
+                </select>
+              </div>
+            </div>
+            <div class="sqc-toggle-strip" id="sqtToggleStrip">
+              <button type="button" class="sqc-pill" id="btnTvFireplace">🔥 + Chimenea Lineal LED</button>
+              <button type="button" class="sqc-pill" id="btnTvBridge">📐 + Puente / Repisas Voladas</button>
+              <button type="button" class="sqc-pill" id="btnTvLed">💡 + Halo LED 3000K</button>
+              <button type="button" class="sqc-pill" id="btnTvStone">🪨 + Losa Piedra</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AJUSTES RÁPIDOS DE CLÓSET RESIDENCIAL -->
+        <div class="kitchen-quick-card" id="seniorClosetControls" style="display:none;">
+          <div class="sqc-head">
+            <span>🚪 Arma tu Clóset Residencial</span>
+            <small style="color:#64748b;font-weight:500;">Toca módulos en el 3D o elige frentes y accesorios</small>
+          </div>
+          <div class="sqc-grid-clean" style="margin-top:8px;">
+            <div class="sqc-group">
+              <label class="sqc-label" for="sqclDoorSelect">🚪 Tipo de Puertas / Frentes</label>
+              <select class="sqc-select" id="sqclDoorSelect">
+                <option value="auto" selected>Auto (Según Tipología)</option>
+                <option value="none">Abierto Modular (Sin Puertas)</option>
+                <option value="abatible">Puertas Abatibles Melamina (≥60cm = 2 Hojas)</option>
+                <option value="corrediza">Puertas Corredizas (Riel Aluminio)</option>
+                <option value="cristal">✨ Puertas Vitrina Cristal Fumé</option>
+                <option value="espejo">🪞 Puertas Luna de Espejo 4mm</option>
+              </select>
+            </div>
+          </div>
+          <div class="sqc-toggle-strip">
+            <button type="button" class="sqc-pill" id="btnClosetLed">💡 + LED Vertical 3000K</button>
+            <button type="button" class="sqc-pill" id="btnClosetZapatera">👠 + Torre Zapatera</button>
+            <button type="button" class="sqc-pill" id="btnClosetPantalonero">👖 + Pantalonero Extraíble</button>
+            <button type="button" class="sqc-pill" id="btnClosetJoyero">💍 + Cajón Joyero Cristal</button>
+          </div>
+        </div>
+
+        <!-- AJUSTES RÁPIDOS DE WALK-IN CLOSET -->
+        <div class="kitchen-quick-card" id="seniorWalkinControls" style="display:none;">
+          <div class="sqc-head">
+            <span>👔 Arma tu Vestidor Walk-in Boutique</span>
+            <small style="color:#64748b;font-weight:500;">Configura frentes, isla joyera e iluminación</small>
+          </div>
+          <div class="sqc-grid-clean" style="margin-top:8px;">
+            <div class="sqc-group">
+              <label class="sqc-label" for="sqwkDoorSelect">🚪 Frentes del Vestidor</label>
+              <select class="sqc-select" id="sqwkDoorSelect">
+                <option value="auto" selected>Auto (Según Tipología)</option>
+                <option value="none">Abierto Boutique (Sin Puertas)</option>
+                <option value="cristal">✨ Vitrinas Cristal Fumé</option>
+                <option value="abatible">Puertas Abatibles Cerradas</option>
+                <option value="espejo">🪞 Puertas Luna de Espejo 4mm</option>
+              </select>
+            </div>
+          </div>
+          <div class="sqc-toggle-strip">
+            <button type="button" class="sqc-pill" id="btnWalkinIsla">🏝️ + Isla Joyera Central</button>
+            <button type="button" class="sqc-pill" id="btnWalkinLed">💡 + LED Vertical 3000K</button>
+            <button type="button" class="sqc-pill" id="btnWalkinZapatera">👠 + Zapatera Pro</button>
+            <button type="button" class="sqc-pill" id="btnWalkinPantografo">🦾 + Pantógrafo Elevador</button>
+          </div>
+        </div>
+
+        <!-- AJUSTES RÁPIDOS DE VANITY BAÑO RH -->
+        <div class="kitchen-quick-card" id="seniorVanityControls" style="display:none;">
+          <div class="sqc-head">
+            <span>🚿 Arma tu Vanity / Baño RH</span>
+            <small style="color:#64748b;font-weight:500;">Lavabos, espejo retroiluminado, botiquín y piedra</small>
+          </div>
+          <div class="sqc-grid-clean" style="margin-top:8px;">
+            <div class="sqc-group">
+              <label class="sqc-label" for="sqvnBasinsSelect">🚰 Ovalines / Lavabos</label>
+              <select class="sqc-select" id="sqvnBasinsSelect">
+                <option value="auto" selected>Auto (Según Ancho)</option>
+                <option value="1">1 Ovalín Central</option>
+                <option value="2">2 Ovalines (Máster Doble)</option>
+              </select>
+            </div>
+            <div class="sqc-group">
+              <label class="sqc-label" for="sqvnMirrorSelect">🪞 Espejo / Botiquín Superior</label>
+              <select class="sqc-select" id="sqvnMirrorSelect">
+                <option value="auto" selected>Auto (Según Checklist)</option>
+                <option value="espejo_led">✨ Espejo Touch LED 3000K</option>
+                <option value="botiquin">🗄️ Gabinete Botiquín Espejo (15cm)</option>
+                <option value="simple">🪞 Espejo Flotado 4mm Limpio</option>
+              </select>
+            </div>
+          </div>
+          <div class="sqc-toggle-strip">
+            <button type="button" class="sqc-pill" id="btnVanityStone">🪨 + Cubierta Cuarzo / Granito</button>
+          </div>
+        </div>
+
         <!-- RESUMEN + FORMULARIO DOBLE RESPALDO -->
         <div class="studio-summary-grid" id="quoteSection">
           <div class="quote-box">
@@ -738,7 +865,7 @@
     </button>
   </div>
 
-  <script src="js/cad-engine.js?v=20261214_v34"></script>
+  <script src="js/cad-engine.js?v=20261215_v36"></script>
   <script src="js/buba-metrics.js?v=20261123_v23"></script>
   <script src="js/buba-identity.js?v=20261123_v27"></script>
   <script>
@@ -774,6 +901,13 @@
         upperMode: "2tiers",
         upperWalls: "muro_a",
         backsplashMode: "auto",
+        tvBackdrop: "auto",
+        tvTowers: "auto",
+        tvConsoleMount: "floating",
+        closetDoorMode: "auto",
+        walkinDoorMode: "auto",
+        vanityBasins: "auto",
+        vanityMirrorMode: "auto",
         activeTowerSlot: "cocina_torre",
         extras: [],
         zona: M.zonas[0].id
@@ -948,7 +1082,7 @@
 
       function syncSlidersBounds() {
         const cat = M.categorias[state.categoria];
-        const isMulti = state.categoria === "WALKIN" || state.categoria === "COCINA" || state.categoria === "CLOSET";
+        const isMulti = state.categoria === "WALKIN" || state.categoria === "COCINA";
 
         inpMuroA.min = cat.largoMin;
         inpMuroA.max = cat.largoMax;
@@ -1051,13 +1185,15 @@
           });
         }
 
-        const showStone = state.categoria === "COCINA" || state.categoria === "BANIO";
+        const showStone = state.categoria === "COCINA" || state.categoria === "BANIO" || (state.categoria === "TV_ROOM" && state.extras.includes("cubierta_piedra_tv"));
         if (wrapPiedra) wrapPiedra.style.display = showStone ? "block" : "none";
         if (showStone && gridPiedra && tempData.acabadosPiedra) {
           const stSel = getPiedraSeleccionada();
           const hasCubiertaActiva = state.categoria === "COCINA"
             ? (state.extras.includes("cubierta_cuarzo") || state.extras.includes("cubierta_granito"))
-            : state.extras.includes("cubierta_piedra_bn");
+            : state.categoria === "BANIO"
+            ? state.extras.includes("cubierta_piedra_bn")
+            : state.extras.includes("cubierta_piedra_tv");
           if (valPiedra) {
             valPiedra.textContent = hasCubiertaActiva ? stSel.nombre : `Sugerido: ${stSel.nombre}`;
           }
@@ -1122,6 +1258,13 @@
           upperMode: state.upperMode || "2tiers",
           upperWalls: state.upperWalls || (state.extras.includes("alacenas_3muros") ? "all" : "muro_a"),
           backsplashMode: state.backsplashMode === "auto" ? undefined : state.backsplashMode,
+          tvBackdrop: state.tvBackdrop && state.tvBackdrop !== "auto" ? state.tvBackdrop : undefined,
+          tvTowers: state.tvTowers && state.tvTowers !== "auto" ? state.tvTowers : undefined,
+          tvConsoleMount: state.tvConsoleMount || "floating",
+          closetDoorMode: state.closetDoorMode && state.closetDoorMode !== "auto" ? state.closetDoorMode : undefined,
+          walkinDoorMode: state.walkinDoorMode && state.walkinDoorMode !== "auto" ? state.walkinDoorMode : undefined,
+          vanityBasins: state.vanityBasins && state.vanityBasins !== "auto" ? state.vanityBasins : undefined,
+          vanityMirrorMode: state.vanityMirrorMode && state.vanityMirrorMode !== "auto" ? state.vanityMirrorMode : undefined,
           extras: state.extras,
           zona: state.zona,
           acabadoId: acab.id,
@@ -1302,6 +1445,67 @@
       function renderKitchenQuickBar(p, r) {
         const kitCtrls = document.getElementById("seniorKitchenControls");
         const cornerGrp = document.getElementById("sqcCornerGroup");
+        const tvCtrls = document.getElementById("seniorTvControls");
+        if (tvCtrls) {
+          const showTv = p.categoria === "TV_ROOM" && p.subtipo !== "BAR_CAVA" && p.subtipo !== "PERCHERO_MUDROOM";
+          tvCtrls.style.display = showTv ? "flex" : "none";
+          if (showTv) {
+            const bdSel = document.getElementById("sqtBackdropSelect");
+            const twSel = document.getElementById("sqtTowersSelect");
+            const mtSel = document.getElementById("sqtConsoleMountSelect");
+            if (bdSel) bdSel.value = state.tvBackdrop || "auto";
+            if (twSel) twSel.value = state.tvTowers || "auto";
+            if (mtSel) mtSel.value = state.tvConsoleMount || "floating";
+            const fpB = document.getElementById("btnTvFireplace");
+            const brB = document.getElementById("btnTvBridge");
+            const ldB = document.getElementById("btnTvLed");
+            const stB = document.getElementById("btnTvStone");
+            if (fpB) fpB.classList.toggle("active", state.extras.includes("chimenea_led"));
+            if (brB) brB.classList.toggle("active", state.subtipo === "TV_PUENTE_LIBRERO" || state.extras.includes("repisas_puente_tv"));
+            if (ldB) ldB.classList.toggle("active", state.extras.includes("halo_led"));
+            if (stB) stB.classList.toggle("active", state.extras.includes("cubierta_piedra_tv"));
+          }
+        }
+
+        const clCtrls = document.getElementById("seniorClosetControls");
+        if (clCtrls) {
+          clCtrls.style.display = p.categoria === "CLOSET" ? "flex" : "none";
+          if (p.categoria === "CLOSET") {
+            const clSel = document.getElementById("sqclDoorSelect");
+            if (clSel) clSel.value = state.closetDoorMode || "auto";
+            [["btnClosetLed", "led"], ["btnClosetZapatera", "zapatera"], ["btnClosetPantalonero", "pantalonero"], ["btnClosetJoyero", "joyero"]].forEach(([id, k]) => {
+              const b = document.getElementById(id);
+              if (b) b.classList.toggle("active", state.extras.includes(k));
+            });
+          }
+        }
+
+        const wkCtrls = document.getElementById("seniorWalkinControls");
+        if (wkCtrls) {
+          wkCtrls.style.display = p.categoria === "WALKIN" ? "flex" : "none";
+          if (p.categoria === "WALKIN") {
+            const wkSel = document.getElementById("sqwkDoorSelect");
+            if (wkSel) wkSel.value = state.walkinDoorMode || "auto";
+            [["btnWalkinIsla", "isla"], ["btnWalkinLed", "led_vertical"], ["btnWalkinZapatera", "zapateras_pro"], ["btnWalkinPantografo", "pantografo"]].forEach(([id, k]) => {
+              const b = document.getElementById(id);
+              if (b) b.classList.toggle("active", state.extras.includes(k) || (k === "isla" && state.subtipo === "WALKIN_ISLA"));
+            });
+          }
+        }
+
+        const vnCtrls = document.getElementById("seniorVanityControls");
+        if (vnCtrls) {
+          vnCtrls.style.display = p.categoria === "BANIO" ? "flex" : "none";
+          if (p.categoria === "BANIO") {
+            const bsSel = document.getElementById("sqvnBasinsSelect");
+            const mrSel = document.getElementById("sqvnMirrorSelect");
+            if (bsSel) bsSel.value = state.vanityBasins || "auto";
+            if (mrSel) mrSel.value = state.vanityMirrorMode || "auto";
+            const stBtn = document.getElementById("btnVanityStone");
+            if (stBtn) stBtn.classList.toggle("active", state.extras.includes("cubierta_piedra_bn"));
+          }
+        }
+
         if (!kitCtrls) return;
 
         kitCtrls.style.display = p.categoria === "COCINA" ? "flex" : "none";
@@ -1803,6 +2007,101 @@
         });
       }
 
+      // Wire TV Room Quick Controls (Arma tu Muro TV 2027)
+      const tvBdEl = document.getElementById("sqtBackdropSelect");
+      if (tvBdEl) tvBdEl.addEventListener("change", () => {
+        state.tvBackdrop = tvBdEl.value || "auto";
+        if (state.tvBackdrop === "mix_stone" && !state.extras.includes("cubierta_piedra_tv")) state.extras.push("cubierta_piedra_tv");
+        renderExtras();
+        updateAll();
+      });
+      const tvTwEl = document.getElementById("sqtTowersSelect");
+      if (tvTwEl) tvTwEl.addEventListener("change", () => {
+        state.tvTowers = tvTwEl.value || "auto";
+        if (state.tvTowers === "both") {
+          if (!state.extras.includes("torres_vitrina_tv")) state.extras.push("torres_vitrina_tv");
+        } else {
+          state.extras = state.extras.filter(x => x !== "torres_vitrina_tv");
+        }
+        renderExtras();
+        updateAll();
+      });
+      const tvMtEl = document.getElementById("sqtConsoleMountSelect");
+      if (tvMtEl) tvMtEl.addEventListener("change", () => {
+        state.tvConsoleMount = tvMtEl.value || "floating";
+        updateAll();
+      });
+      [
+        ["btnTvFireplace", "chimenea_led"],
+        ["btnTvBridge", "repisas_puente_tv"],
+        ["btnTvLed", "halo_led"],
+        ["btnTvStone", "cubierta_piedra_tv"],
+        ["btnClosetLed", "led"],
+        ["btnClosetZapatera", "zapatera"],
+        ["btnClosetPantalonero", "pantalonero"],
+        ["btnClosetJoyero", "joyero"],
+        ["btnWalkinIsla", "isla"],
+        ["btnWalkinLed", "led_vertical"],
+        ["btnWalkinZapatera", "zapateras_pro"],
+        ["btnWalkinPantografo", "pantografo"],
+        ["btnVanityStone", "cubierta_piedra_bn"]
+      ].forEach(([btnId, extraKey]) => {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        el.addEventListener("click", () => {
+          if (state.extras.includes(extraKey)) state.extras = state.extras.filter(x => x !== extraKey);
+          else state.extras.push(extraKey);
+          if (btnId === "btnWalkinIsla" && state.extras.includes("isla") && !state.muroB_activo && !state.muroC_activo) {
+            state.muroB_activo = true;
+            if (chkMuroB) chkMuroB.checked = true;
+            syncSubtipoFromWalls();
+          }
+          renderExtras();
+          updateAll();
+        });
+      });
+
+      const clDoorEl = document.getElementById("sqclDoorSelect");
+      if (clDoorEl) clDoorEl.addEventListener("change", () => {
+        state.closetDoorMode = clDoorEl.value || "auto";
+        if (state.closetDoorMode === "espejo" && !state.extras.includes("espejo")) state.extras.push("espejo");
+        else if (state.closetDoorMode !== "auto" && state.closetDoorMode !== "espejo") state.extras = state.extras.filter(x => x !== "espejo");
+        renderExtras();
+        updateAll();
+      });
+
+      const wkDoorEl = document.getElementById("sqwkDoorSelect");
+      if (wkDoorEl) wkDoorEl.addEventListener("change", () => {
+        state.walkinDoorMode = wkDoorEl.value || "auto";
+        updateAll();
+      });
+
+      const vnBasEl = document.getElementById("sqvnBasinsSelect");
+      if (vnBasEl) vnBasEl.addEventListener("change", () => {
+        state.vanityBasins = vnBasEl.value || "auto";
+        if (state.vanityBasins === "2" && state.muroA_L < 1.5) {
+          state.muroA_L = 1.6;
+          state.largo = 1.6;
+          inpMuroA.value = 1.6;
+        }
+        updateAll();
+      });
+
+      const vnMirEl = document.getElementById("sqvnMirrorSelect");
+      if (vnMirEl) vnMirEl.addEventListener("change", () => {
+        state.vanityMirrorMode = vnMirEl.value || "auto";
+        if (state.vanityMirrorMode === "botiquin") {
+          if (!state.extras.includes("botiquin_espejo")) state.extras.push("botiquin_espejo");
+        } else if (state.vanityMirrorMode === "espejo_led") {
+          state.extras = state.extras.filter(x => x !== "botiquin_espejo");
+          if (!state.extras.includes("espejo_led_bn")) state.extras.push("espejo_led_bn");
+        } else if (state.vanityMirrorMode === "simple") {
+          state.extras = state.extras.filter(x => x !== "botiquin_espejo" && x !== "espejo_led_bn");
+        }
+        renderExtras();
+        updateAll();
+      });
+
       // Eventos Muros A, B, C
       inpMuroA.addEventListener("input", () => {
         state.muroA_L = Number(inpMuroA.value);
@@ -1987,6 +2286,13 @@
           um: state.upperMode || "2tiers",
           uw: state.upperWalls || "muro_a",
           bm: state.backsplashMode || "auto",
+          tvb: state.tvBackdrop || "auto",
+          tvt: state.tvTowers || "auto",
+          tvm: state.tvConsoleMount || "floating",
+          cd: state.closetDoorMode || "auto",
+          wd: state.walkinDoorMode || "auto",
+          vb: state.vanityBasins || "auto",
+          vm: state.vanityMirrorMode || "auto",
           z: state.zona,
           pr: r ? r.totalMXN : 0,
           ...(compactCust ? { b: compactCust } : {}),
@@ -2041,6 +2347,13 @@
           state.upperMode = (parsed.um && ["2tiers", "1tier", "no_sink", "none"].includes(parsed.um)) ? parsed.um : "2tiers";
           state.upperWalls = (parsed.uw && ["muro_a", "ab", "all"].includes(parsed.uw)) ? parsed.uw : (state.extras.includes("alacenas_3muros") ? "all" : "muro_a");
           state.backsplashMode = (parsed.bm && ["auto", "zoclo", "full"].includes(parsed.bm)) ? parsed.bm : "auto";
+          state.tvBackdrop = (parsed.tvb && ["auto", "fluted_full", "mix_stone", "clean_floating"].includes(parsed.tvb)) ? parsed.tvb : "auto";
+          state.tvTowers = (parsed.tvt && ["auto", "none", "right", "left", "both"].includes(parsed.tvt)) ? parsed.tvt : "auto";
+          state.tvConsoleMount = (parsed.tvm && ["floating", "floor"].includes(parsed.tvm)) ? parsed.tvm : "floating";
+          state.closetDoorMode = (parsed.cd && ["auto", "none", "abatible", "corrediza", "cristal", "espejo"].includes(parsed.cd)) ? parsed.cd : "auto";
+          state.walkinDoorMode = (parsed.wd && ["auto", "none", "cristal", "abatible", "espejo"].includes(parsed.wd)) ? parsed.wd : "auto";
+          state.vanityBasins = (parsed.vb && ["auto", "1", "2"].includes(parsed.vb)) ? parsed.vb : "auto";
+          state.vanityMirrorMode = (parsed.vm && ["auto", "espejo_led", "botiquin", "simple"].includes(parsed.vm)) ? parsed.vm : "auto";
           if (parsed.z && M.zonas.some(z => z.id === parsed.z)) state.zona = parsed.z;
           syncSlidersBounds();
           inpAlto.value = state.alto;
