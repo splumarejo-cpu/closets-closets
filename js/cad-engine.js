@@ -2290,6 +2290,16 @@
   // -------------------------------------------------------------
   // 3. COCINA INTEGRAL (91CM MELAMINA + SOBREALACENA 32->42CM + UNICIDAD TARJA/PARRILLA)
   // -------------------------------------------------------------
+  function resolveKitchenBacksplashMode(p, extrasArg) {
+    const ex = Array.isArray(extrasArg) ? extrasArg : (Array.isArray(p && p.extras) ? p.extras : []);
+    if (p && (p.backsplashMode === "full" || p.backsplashMode === "zoclo" || p.backsplashMode === "none")) {
+      return p.backsplashMode;
+    }
+    if (ex.includes("backsplash_piedra")) return "full";
+    if (ex.includes("cubierta_cuarzo") || ex.includes("cubierta_granito")) return "zoclo";
+    return "none";
+  }
+
   function buildCocinaCAD(p) {
     const totalW = Math.min(Math.max(Number(p.muroA_L || p.largo || 3.6), 2.0), 8.5);
     const H = Number(p.alto || 2.4);
@@ -2683,7 +2693,7 @@
     const wingZStartAll = zBack + D_base / 2;
 
     // Backsplash / Salpicadero en los 3 muros activos cubriendo también los encuentros de esquina
-    const bsMode = p.backsplashMode || (extras.includes("backsplash_piedra") ? "full" : ((extras.includes("cubierta_cuarzo") || extras.includes("cubierta_granito")) ? "zoclo" : "none"));
+    const bsMode = resolveKitchenBacksplashMode(p, extras);
     if (bsMode !== "none") {
       const yCounterTopA = zoclo + baseH + 0.04;
       const bsH = bsMode === "full" ? Math.max(0.42, upperY - yCounterTopA) : 0.10;
@@ -2705,18 +2715,48 @@
         gBs.position.set(segX, yCounterTopA, segZ);
         gBs.rotation.y = segRotY;
         rootGroup.add(gBs);
-        addCadBox(lenW, bsH, 0.022, 0, bsH / 2, 0, { glass: bsMode === "full", accent: true, parent: gBs, moduleInfo: splashInfo });
-        addCadBox(lenW, 0.014, 0.026, 0, bsH - 0.007, 0.002, { accent: true, parent: gBs, moduleInfo: splashInfo });
-        addModuleHitBox(lenW, bsH, 0.04, 0, bsH / 2, 0, splashInfo, gBs);
+        // Superficie sólida visible en 3D y Lámina PNG (sin glass transparente que desaparezca sobre el fondo)
+        addCadBox(lenW, bsH, 0.024, 0, bsH / 2, 0, { accent: true, parent: gBs, moduleInfo: splashInfo });
+        addCadBox(lenW, 0.016, 0.028, 0, bsH - 0.008, 0.002, { accent: true, parent: gBs, moduleInfo: splashInfo });
+        if (bsMode === "full") {
+          // Juntas verticales de placas (cada <=1.55 m y unión máx 3.10 m) + vetas arquitectónicas diagonales para distinguir el backsplash en 3D
+          const nPanels = Math.max(2, Math.ceil(lenW / 1.45));
+          const panelW = lenW / nPanels;
+          const palBs = palette();
+          const seamMat = new THREE.LineBasicMaterial({ color: palBs.accentEdge });
+          const veinMat = new THREE.LineBasicMaterial({ color: palBs.accentEdge, transparent: true, opacity: 0.45 });
+          for (let sp = 1; sp < nPanels; sp++) {
+            const sx = -lenW / 2 + sp * panelW;
+            const seamGeo = new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(sx, 0.008, 0.014),
+              new THREE.Vector3(sx, bsH - 0.016, 0.014)
+            ]);
+            gBs.add(new THREE.Line(seamGeo, seamMat));
+          }
+          for (let vp = 0; vp < nPanels; vp++) {
+            const vx0 = -lenW / 2 + vp * panelW + panelW * 0.18;
+            const vx1 = vx0 + Math.min(0.28, panelW * 0.42);
+            const vy0 = bsH * 0.24;
+            const vy1 = bsH * 0.72;
+            const veinGeo = new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(vx0, vy0, 0.014),
+              new THREE.Vector3(vx1, vy1, 0.014),
+              new THREE.Vector3(vx0 + 0.09, vy0, 0.014),
+              new THREE.Vector3(vx1 + 0.09, vy1, 0.014)
+            ]);
+            gBs.add(new THREE.LineSegments(veinGeo, veinMat));
+          }
+        }
+        addModuleHitBox(lenW, bsH, 0.05, 0, bsH / 2, 0, splashInfo, gBs);
       };
-      addSplashSegment(bajosL, bajosCenterX, zWallBack + 0.015, 0);
+      addSplashSegment(bajosL, bajosCenterX, zWallBack + 0.016, 0);
       if (hasPeninsula || (isCocinaU && hasWingB)) {
         const fullWingB = wingLenB + D_base;
-        addSplashSegment(fullWingB, leftWingX - D_base / 2 + 0.015, zWallBack + fullWingB / 2, Math.PI / 2);
+        addSplashSegment(fullWingB, leftWingX - D_base / 2 + 0.016, zWallBack + fullWingB / 2, Math.PI / 2);
       }
       if (isCocinaU) {
         const fullWingC = wingLenC + D_base;
-        addSplashSegment(fullWingC, rightWingX + D_base / 2 - 0.015, zWallBack + fullWingC / 2, -Math.PI / 2);
+        addSplashSegment(fullWingC, rightWingX + D_base / 2 - 0.016, zWallBack + fullWingC / 2, -Math.PI / 2);
       }
       registerModule(splashInfo);
     }
@@ -3758,15 +3798,19 @@
       const huecoH = hPx * 0.24;
       const alacenaTotalH = hPx - zPx - bajosH - huecoH;
       const totalUpperMeters = Math.max(0.58, Number(p.alto || 2.4) - 1.52);
-      const hasDoubleUpper2D = totalUpperMeters > 0.80 || extras.includes("sobrealacena_42cm");
+      const upperMode2DGlobal = String(p.upperMode || "auto");
+      const hasDoubleUpper2D = upperMode2DGlobal !== "none" && upperMode2DGlobal !== "1tier" && (totalUpperMeters > 0.80 || extras.includes("sobrealacena_42cm"));
       const sobreH = hasDoubleUpper2D ? alacenaTotalH * 0.36 : 0;
       const alacena1H = alacenaTotalH - sobreH;
 
-      const tLeftMod = currentModulesCatalog.find((m) => m.id === "cocina_torre_izq");
-      const tMod = currentModulesCatalog.find((m) => m.id === "cocina_torre");
-      const baseSpan2D = Math.max(2.0, Number(p.largo || 3.6));
-      const leftTowerPx = tLeftMod ? wPx * ((tLeftMod.towerW || 0.72) / baseSpan2D) : 0;
-      const rightTowerPx = tMod ? wPx * ((tMod.towerW || 0.72) / baseSpan2D) : 0;
+      // Sincronía estricta 2D↔3D: solo dibujar en Muro A las torres cuya posición real sea left_a o right_a
+      const leftTowersA = currentModulesCatalog.filter((m) => m.schemaKey === "cocina_torre" && m.towerPos === "left_a");
+      const rightTowersA = currentModulesCatalog.filter((m) => m.schemaKey === "cocina_torre" && m.towerPos === "right_a");
+      const baseSpan2D = Math.max(2.0, Number(p.muroA_L || p.largo || 3.6));
+      const leftTowerMeters = leftTowersA.reduce((acc, tm) => acc + (tm.towerW || 0.72), 0);
+      const rightTowerMeters = rightTowersA.reduce((acc, tm) => acc + (tm.towerW || 0.72), 0);
+      const leftTowerPx = wPx * (leftTowerMeters / baseSpan2D);
+      const rightTowerPx = wPx * (rightTowerMeters / baseSpan2D);
       const runPx = Math.max(80, wPx - leftTowerPx - rightTowerPx);
       const runStartX = x0 + leftTowerPx;
 
@@ -3774,11 +3818,12 @@
         m.id.startsWith("cocina_bajo_") || m.id.startsWith("cocina_esquinero_") || m.id === "cocina_lavavajillas" || m.id === "cocina_especiero"
       );
       const hasSpice2D = baseMods.some((m) => m.id === "cocina_especiero");
-      const spicePx = hasSpice2D ? Math.max(26, wPx * (0.22 / Math.max(2.0, Number(p.largo || 3.6)))) : 0;
+      const spicePx = hasSpice2D ? Math.max(26, wPx * (0.22 / baseSpan2D)) : 0;
       const nStd = Math.max(1, baseMods.filter((m) => m.id !== "cocina_especiero").length);
       const stdPx = Math.max(20, (runPx - spicePx) / nStd);
-      const totalBaseCm = Math.max(80, Lcm - (tLeftMod ? 72 : 0) - (tMod ? 72 : 0) - (hasSpice2D ? 22 : 0));
+      const totalBaseCm = Math.max(80, Lcm - Math.round(leftTowerMeters * 100) - Math.round(rightTowerMeters * 100) - (hasSpice2D ? 22 : 0));
       const stdCm = Math.round(totalBaseCm / nStd);
+      const bsMode2D = resolveKitchenBacksplashMode(p, extras);
 
       let bxCursor = runStartX;
       for (let i = 0; i < baseMods.length; i++) {
@@ -3797,7 +3842,7 @@
           ? currentModulesCatalog.find((m) => m.id === "cocina_sobrealacena_especiero")
           : currentModulesCatalog.find((m) => m.id === `cocina_sobrealacena_${bayNum}`);
 
-        const upperMode2D = String(p.upperMode || "auto");
+        const upperMode2D = upperMode2DGlobal;
         const skipUpper2D = upperMode2D === "none" || (upperMode2D === "no_sink" && bMod && isSinkType(bMod.type));
 
         // 2° Piso Sobrealacena (42 cm fondo · +10 cm voladizo)
@@ -3825,7 +3870,7 @@
           if (!isSpiceMod) {
             if (uMod && uMod.type === "microondas_aereo") {
               inner += `<rect x="${bx + 4}" y="${yU1 + alacena1H * 0.36}" width="${mPx - 8}" height="${alacena1H * 0.56}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.3"/>`;
-              inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.68}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.2" font-weight="700" text-anchor="middle">⚡ MICRO 38CM</text>`;
+              inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.68}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.2" font-weight="700" text-anchor="middle">MICRO 38CM</text>`;
             } else {
               inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.45}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">1° PISO · 32CM</text>`;
               if (uMod) {
@@ -3840,25 +3885,24 @@
         inner += `<rect x="${bx}" y="${by}" width="${mPx}" height="${bajosH}" fill="${pal.svgFill}" stroke="${isSpiceMod ? pal.svgAccent : pal.svgStroke}" stroke-width="1.5"/>`;
         if (bMod) {
           if (isSpiceMod) {
-            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.46}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7" font-weight="700" text-anchor="middle">🧂</text>`;
-            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.68}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="6.5" text-anchor="middle">ESP</text>`;
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.55}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="6.8" font-weight="700" text-anchor="middle">ESP</text>`;
           } else if (bMod.id.startsWith("cocina_esquinero_")) {
-            const sideArrow = bMod.openSide === "muro_b" ? "⇄ ABRE ESCUADRA" : "⇄ ABRE FRENTE";
+            const sideArrow = bMod.openSide === "muro_b" ? "<> ABRE ESCUADRA" : "<> ABRE FRENTE";
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.38}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">ESQUINERO</text>`;
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.56}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.2" text-anchor="middle">${bMod.type === "esquinero_lemans" ? "EXTRAÍBLE" : "ENTREPAÑOS"}</text>`;
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.74}" fill="${bMod.sinkCollision ? "#dc2626" : "#16a34a"}" font-family="JetBrains Mono" font-size="6.8" font-weight="700" text-anchor="middle">${sideArrow}</text>`;
           } else if (isSinkType(bMod.type)) {
-            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.45}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">🚰 BAJO TARJA</text>`;
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.45}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">BAJO TARJA</text>`;
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.65}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">2 PUERTAS RH</text>`;
           } else if (bMod.id === "cocina_lavavajillas") {
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.55}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" text-anchor="middle">LAVAVAJILLAS</text>`;
           } else if (bMod.type === "estufa_piso") {
-            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.45}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">🍳 ESTUFA PISO</text>`;
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.45}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">ESTUFA PISO</text>`;
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.65}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">CORTA BARRA</text>`;
           } else if (isCookType(bMod.type)) {
             inner += `<line x1="${bx + 2}" y1="${by + bajosH * 0.28}" x2="${bx + mPx - 2}" y2="${by + bajosH * 0.28}" stroke="${pal.svgAccent}" stroke-width="1.2"/>`;
             inner += `<line x1="${bx + 2}" y1="${by + bajosH * 0.56}" x2="${bx + mPx - 2}" y2="${by + bajosH * 0.56}" stroke="${pal.svgAccent}" stroke-width="1.2"/>`;
-            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.44}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.5" font-weight="700" text-anchor="middle">${bMod.type === "parrilla_horno" ? "🔥 PARR+HORNO" : "🔥 PARRILLA " + (bMod.count || 75) + "CM"}</text>`;
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.44}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.5" font-weight="700" text-anchor="middle">${bMod.type === "parrilla_horno" ? "PARR+HORNO" : "PARRILLA " + (bMod.count || 75) + "CM"}</text>`;
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.78}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7" text-anchor="middle">${bMod.type === "parrilla_horno" ? "HORNO EMPOTRADO" : "2 CUB + 1 CACEROL"}</text>`;
           } else if (bMod.type === "cajones_cocina") {
             for (let d = 1; d < bMod.count; d++) {
@@ -3871,37 +3915,59 @@
             }
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.54}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="8" text-anchor="middle">${bMod.count} ENT (2 PTAS)</text>`;
           }
+          if (bMod.type !== "estufa_piso") {
+            inner += `<rect x="${bx}" y="${y0 + alacenaTotalH + huecoH - 7}" width="${mPx}" height="7" fill="${pal.svgAccent}"/>`;
+          }
+        } else {
+          inner += `<rect x="${bx}" y="${y0 + alacenaTotalH + huecoH - 7}" width="${mPx}" height="7" fill="${pal.svgAccent}"/>`;
         }
         inner += `<text x="${bx + mPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="${isSpiceMod ? "7.5" : "9"}" text-anchor="middle">${mCm} cm</text>`;
       }
 
-      if (extras.includes("backsplash_piedra") || p.backsplashMode === "full") {
-        inner += `<rect x="${runStartX}" y="${y0 + alacenaTotalH}" width="${runPx}" height="${huecoH - 7}" fill="${pal.svgAccent}" fill-opacity="0.14" stroke="${pal.svgAccent}" stroke-width="1" stroke-dasharray="5,3"/>`;
-        inner += `<text x="${runStartX + runPx / 2}" y="${y0 + alacenaTotalH + huecoH * 0.55}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">🪨 BACKSPLASH PIEDRA 58 CM</text>`;
+      if (bsMode2D === "full") {
+        const bsY2d = y0 + alacenaTotalH;
+        const bsH2d = huecoH - 7;
+        inner += `<rect x="${runStartX}" y="${bsY2d}" width="${runPx}" height="${bsH2d}" fill="${pal.svgAccent}" fill-opacity="0.18" stroke="${pal.svgAccent}" stroke-width="1.2"/>`;
+        const nJts = Math.max(2, Math.ceil(runPx / 140));
+        for (let j = 1; j < nJts; j++) {
+          const jx = runStartX + (runPx / nJts) * j;
+          inner += `<line x1="${jx}" y1="${bsY2d + 2}" x2="${jx}" y2="${bsY2d + bsH2d - 2}" stroke="${pal.svgAccent}" stroke-opacity="0.45" stroke-width="0.9" stroke-dasharray="3,2"/>`;
+        }
+        inner += `<text x="${runStartX + runPx / 2}" y="${bsY2d + bsH2d * 0.56}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">BACKSPLASH PIEDRA 58 CM</text>`;
+      } else if (bsMode2D === "zoclo") {
+        const zocStH = Math.max(8, (huecoH - 7) * (10 / 58));
+        const zocStY = y0 + alacenaTotalH + huecoH - 7 - zocStH;
+        inner += `<rect x="${runStartX}" y="${zocStY}" width="${runPx}" height="${zocStH}" fill="${pal.svgAccent}" fill-opacity="0.28" stroke="${pal.svgAccent}" stroke-width="1.1"/>`;
+        inner += `<text x="${runStartX + runPx / 2}" y="${zocStY - 4}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.2" font-weight="700" text-anchor="middle">ZOCLO SANITARIO PIEDRA 10 CM</text>`;
       }
-      inner += `<rect x="${runStartX - 3}" y="${y0 + alacenaTotalH + huecoH - 7}" width="${runPx + 4}" height="7" fill="${pal.svgAccent}"/>`;
       inner += `<rect x="${runStartX}" y="${y0 + hPx - zPx}" width="${runPx}" height="${zPx}" fill="none" stroke="${pal.svgMuted}" stroke-width="1.1"/>`;
 
-      if (tLeftMod) {
-        const leftCm = Math.round((tLeftMod.towerW || 0.72) * 100);
-        inner += `<rect x="${x0}" y="${y0}" width="${leftTowerPx - 2}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
-        const tLeftLbl = tLeftMod.type === "torre_hornos" ? "HORNOS" : tLeftMod.type === "torre_blum" ? "BLUM TOWER" : tLeftMod.type === "torre_refri" ? "NICHO REFRI" : `PANTRY`;
-        inner += `<text x="${x0 + leftTowerPx / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.2" font-weight="700" text-anchor="middle">${tLeftLbl}</text>`;
-        inner += `<text x="${x0 + leftTowerPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">${leftCm} cm</text>`;
-      }
-      if (tMod) {
-        const rightCm = Math.round((tMod.towerW || 0.72) * 100);
-        const tx = runStartX + runPx + 2;
-        inner += `<rect x="${tx}" y="${y0}" width="${rightTowerPx - 2}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
-        const tLbl = tMod.type === "torre_hornos" ? "HORNOS" : tMod.type === "torre_blum" ? "BLUM TOWER" : tMod.type === "torre_refri" ? "NICHO REFRI" : `PANTRY`;
-        inner += `<text x="${tx + rightTowerPx / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.2" font-weight="700" text-anchor="middle">${tLbl}</text>`;
-        inner += `<text x="${tx + rightTowerPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">${rightCm} cm</text>`;
-      }
+      let lxCursor2D = x0;
+      leftTowersA.forEach((ltm) => {
+        const ltWcm = Math.round((ltm.towerW || 0.72) * 100);
+        const ltPx = wPx * ((ltm.towerW || 0.72) / baseSpan2D);
+        inner += `<rect x="${lxCursor2D}" y="${y0}" width="${Math.max(14, ltPx - 2)}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
+        const ltLbl = ltm.type === "torre_hornos" ? "HORNOS" : ltm.type === "torre_blum" ? "BLUM" : ltm.type === "torre_refri" ? "REFRI" : "PANTRY";
+        inner += `<text x="${lxCursor2D + ltPx / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">${ltLbl}</text>`;
+        inner += `<text x="${lxCursor2D + ltPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">${ltWcm} cm</text>`;
+        lxCursor2D += ltPx;
+      });
+      let rxCursor2D = runStartX + runPx + 2;
+      rightTowersA.forEach((rtm) => {
+        const rtWcm = Math.round((rtm.towerW || 0.72) * 100);
+        const rtPx = wPx * ((rtm.towerW || 0.72) / baseSpan2D);
+        inner += `<rect x="${rxCursor2D}" y="${y0}" width="${Math.max(14, rtPx - 2)}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
+        const rtLbl = rtm.type === "torre_hornos" ? "HORNOS" : rtm.type === "torre_blum" ? "BLUM" : rtm.type === "torre_refri" ? "REFRI" : "PANTRY";
+        inner += `<text x="${rxCursor2D + rtPx / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">${rtLbl}</text>`;
+        inner += `<text x="${rxCursor2D + rtPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">${rtWcm} cm</text>`;
+        rxCursor2D += rtPx;
+      });
       if (p.muroB_activo || p.muroC_activo) {
         const wingNote = `${p.muroB_activo ? "ESC. MURO B: " + Math.round(Number(p.muroB_L || 2.4) * 100) + " cm" : ""}${p.muroB_activo && p.muroC_activo ? "  +  " : ""}${p.muroC_activo ? "CIERRE U (MURO C): " + Math.round(Number(p.muroC_L || 2.4) * 100) + " cm" : ""}`;
         const hasSideUppers = (p.upperWalls === "all" || p.upperWalls === "ab" || extras.includes("alacenas_3muros")) && String(p.upperMode || "auto") !== "none";
-        const microSideTxt = currentModulesCatalog.some(m => (m.id.startsWith("cocina_alacena_b_") || m.id.startsWith("cocina_alacena_c_")) && m.type === "microondas_aereo") ? " · ⚡ MICRO AÉREO" : "";
-        inner += `<text x="${x0 + wPx / 2}" y="${y0 + hPx + 40}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="9.5" font-weight="700" text-anchor="middle">${wingNote} (${hasSideUppers ? "CON ALACENAS FLOTANTES" + microSideTxt : "SOLO BAJOS EN RETORNO"})</text>`;
+        const microSideTxt = currentModulesCatalog.some(m => (m.id.startsWith("cocina_alacena_b_") || m.id.startsWith("cocina_alacena_c_")) && m.type === "microondas_aereo") ? " · MICRO AEREO" : "";
+        const bsSideTxt = bsMode2D === "full" ? " · BACKSPLASH 58CM EN RETORNOS" : (bsMode2D === "zoclo" ? " · ZOCLO 10CM EN RETORNOS" : "");
+        inner += `<text x="${x0 + wPx / 2}" y="${y0 + hPx + 40}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="9" font-weight="700" text-anchor="middle">${wingNote} (${hasSideUppers ? "CON ALACENAS FLOTANTES" + microSideTxt : "SOLO BAJOS EN RETORNO"}${bsSideTxt})</text>`;
       }
     } else if (p.categoria === "TV_ROOM") {
       const sub2d = p.subtipo || "TV_LAMBRIN";
@@ -4083,6 +4149,7 @@
   // -------------------------------------------------------------
   async function generarLaminaCombinadaPNG(params, rangeInfo) {
     highlightModule3D(null);
+    if (canvas.width === 0 || canvas.height === 0) resize();
     renderer.render(scene, camera);
     const outCanvas = document.createElement("canvas");
     outCanvas.width = 1600;
@@ -4153,10 +4220,14 @@
     ctx.font = "bold 16px monospace";
     ctx.fillText("ESPECIFICACIONES Y DESPIECE MODULAR PARA COTIZACIÓN EN TALLER", 66, 650);
 
+    const stripEmoji = (s) => String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s{2,}/g, " ").trim();
     const modSummary = currentModulesCatalog
-      .slice(0, 5)
-      .map((m) => `${m.zone}: ${m.title}`)
+      .filter((m) => m.id !== "cocina_backsplash")
+      .slice(0, 4)
+      .map((m) => stripEmoji(m.title))
       .join(" | ");
+    const bsLam = params.categoria === "COCINA" ? resolveKitchenBacksplashMode(params, params.extras) : "none";
+    const bsLamTxt = bsLam === "full" ? "Backsplash Completo 58 cm (Muros activos)" : (bsLam === "zoclo" ? "Zoclo Sanitario 10 cm" : "Sin backsplash");
 
     const muroTxt = (params.muroB_activo || params.muroC_activo)
       ? `Muro A: ${(Number(params.muroA_L || params.largo) * 100).toFixed(0)}cm${params.muroB_activo ? " | Muro B: " + (Number(params.muroB_L || 2.4) * 100).toFixed(0) + "cm" : ""}${params.muroC_activo ? " | Muro C: " + (Number(params.muroC_L || 2.4) * 100).toFixed(0) + "cm" : ""} (Total: ${(rangeInfo.totalML || params.largo).toFixed(2)} ML)`
@@ -4164,23 +4235,29 @@
 
     ctx.fillStyle = "#161513";
     ctx.font = "14.5px monospace";
-    const acabadoTxt = params.acabadoNombre
-      ? `${params.acabadoNombre} (${params.acabadoMarca || "Certificado"}) — ${params.temporadaTitulo || "Tendencia Invierno 2027"}`
+    const acabadoShort = params.acabadoNombre
+      ? `${params.acabadoNombre} (${params.acabadoMarca || "Certificado"})`
       : "Por confirmar en taller";
     const piedraSel = (params.categoria === "COCINA" || params.categoria === "BANIO") && params.piedraNombre
       ? ` | Piedra: ${params.piedraNombre}`
       : "";
+    const extrasClean = (rangeInfo.extrasDetalle || [])
+      .map(stripEmoji)
+      .filter((s) => s && !(params.categoria === "COCINA" && bsLam === "full" && /backsplash|salpicadero/i.test(s)));
     const lines = [
       `Cliente: ${params.clienteNombre || "Por confirmar"} (${params.clienteTel || "Por confirmar"}) | Zona: ${params.zona}`,
       `Proyecto: ${params.categoriaNombre} — ${params.subtipoNombre}`,
-      `Gama: ${rangeInfo.gamaNombre} | Medidas: ${muroTxt} × ${(params.alto * 100).toFixed(0)} × ${(params.fondo * 100).toFixed(0)} cm`,
-      `Acabado: ${(acabadoTxt + piedraSel).slice(0, 94)}`,
-      `Adicionales: ${(rangeInfo.extrasDetalle.length ? rangeInfo.extrasDetalle.join(" • ") : "Configuración base").slice(0, 92)}`,
-      `Módulos: ${modSummary.slice(0, 96)}`,
-      `Notas: ${(params.notas || "Sin observaciones adicionales").slice(0, 98)}`
+      `Gama: ${rangeInfo.gamaNombre} | Medidas: ${muroTxt} x ${(params.alto * 100).toFixed(0)} x ${(params.fondo * 100).toFixed(0)} cm`,
+      `Acabado: ${stripEmoji(acabadoShort + piedraSel)}`,
+      params.categoria === "COCINA"
+        ? `Revestimiento: ${bsLamTxt}${extrasClean.length ? " | Extras: " + extrasClean.join(" • ") : ""}`
+        : `Adicionales: ${extrasClean.length ? extrasClean.join(" • ") : "Configuración base"}`,
+      `Modulos: ${modSummary}`,
+      `Notas: ${stripEmoji(params.notas || "Sin observaciones adicionales")}`
     ];
     lines.forEach((ln, idx) => {
-      ctx.fillText(ln, 66, 680 + idx * 26);
+      const cleanLn = ln.length > 106 ? (ln.slice(0, 103).trimEnd() + "...") : ln;
+      ctx.fillText(cleanLn, 66, 680 + idx * 26, 990);
     });
 
     ctx.fillStyle = "#161513";

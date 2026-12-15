@@ -1052,8 +1052,9 @@
           `;
           lbl.querySelector("input").addEventListener("change", (e) => {
             if (e.target.checked) {
-              // Si selecciona Cuarzo, desmarcar Granito y viceversa para no cobrar dos cubiertas
-              if (ext.id === "cubierta_cuarzo") {
+              if (ext.id === "backsplash_piedra") {
+                state.backsplashMode = "full";
+              } else if (ext.id === "cubierta_cuarzo") {
                 state.extras = state.extras.filter((x) => x !== "cubierta_granito");
                 if (state.piedraId === "granito_via_lactea") state.piedraId = "cuarzo_calacatta";
               } else if (ext.id === "cubierta_granito") {
@@ -1062,6 +1063,9 @@
               }
               if (!state.extras.includes(ext.id)) state.extras.push(ext.id);
             } else {
+              if (ext.id === "backsplash_piedra" && state.backsplashMode === "full") {
+                state.backsplashMode = "auto";
+              }
               state.extras = state.extras.filter((x) => x !== ext.id);
             }
             updateAll();
