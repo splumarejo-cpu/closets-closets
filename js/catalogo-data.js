@@ -156,12 +156,16 @@ window.CLOSETS_MASTER = {
       ],
       opcionesExtra: [
         { id: "sobrealacena_42cm", nombre: "Alacena de 2 Pisos hasta Techo (Almacenamiento Superior Extra)", minMty: 3800, maxMty: 6400, minBou: 6200, maxBou: 9800, defaultActive: true },
+        { id: "alacenas_3muros", nombre: "Alacenas Flotantes en Muros Laterales (Escuadra B / Cierre U)", minMty: 7800, maxMty: 13200, minBou: 12500, maxBou: 21000 },
         { id: "gola_manguete45", nombre: "Frentes sin Jaladera (Perfil Gola 45°)", minMty: 1800, maxMty: 3200, minBou: 2800, maxBou: 4800, defaultActive: true },
         { id: "zoclo_12cm", nombre: "Barra Alta (93 cm) con Zoclo Sellado de Aluminio", minMty: 900, maxMty: 1500, minBou: 1200, maxBou: 2000 },
         { id: "cubiertero_cacerolero", nombre: "Bajo Parrilla: 2 Cajones Medianos Cubierteros + 1 Gaveta Cacerolera Grande", minMty: 2400, maxMty: 4200, minBou: 3800, maxBou: 6200, defaultActive: true },
+        { id: "especiero_20cm", nombre: "Módulo Estrecho: Especiero / Botellero Extraíble (22 cm · 3 Niveles)", minMty: 2800, maxMty: 4200, minBou: 4500, maxBou: 6800 },
         { id: "esquinero_lemans", nombre: "Esquinero en Escuadra: Herraje Extraíble Articulado (LeMans / Magic Corner)", minMty: 5200, maxMty: 8500, minBou: 10500, maxBou: 16500 },
-        { id: "cubierta_granito", nombre: "Cubierta Granito Natural (San Gabriel / Gris Oxford) — Llave en Mano Instalada", minMty: 23500, maxMty: 29500, minBou: 26000, maxBou: 34000 },
-        { id: "cubierta_cuarzo", nombre: "Cubierta Cuarzo de Ingeniería (Blanco / Calacatta) — Llave en Mano Instalada", minMty: 28500, maxMty: 38500, minBou: 34000, maxBou: 48000 },
+        { id: "cubierta_granito", nombre: "Cubierta Granito Natural (Muro A + Escuadra — San Gabriel / Gris Oxford)", minMty: 23500, maxMty: 29500, minBou: 26000, maxBou: 34000 },
+        { id: "cubierta_cuarzo", nombre: "Cubierta Cuarzo de Ingeniería (Muro A + Escuadra — Blanco / Calacatta)", minMty: 28500, maxMty: 38500, minBou: 34000, maxBou: 48000 },
+        { id: "backsplash_piedra", nombre: "Backsplash / Salpicadero Completo en Cuarzo/Granito (58 cm en Muros Activos)", minMty: 9500, maxMty: 16500, minBou: 13500, maxBou: 23000 },
+        { id: "alacena_aparte", nombre: "Alacena / Pantry Independiente en Área Aparte (Muro Separado)", minMty: 11500, maxMty: 16500, minBou: 18500, maxBou: 26500 },
         { id: "tarja_doble", nombre: "Suministro Opcional Equipo: Tarja Submontar Cal.16 + Monomando (Módulo RH Incluido)", minMty: 4800, maxMty: 7800, minBou: 7500, maxBou: 12000 },
         { id: "parrilla_campana", nombre: "Suministro Opcional Equipo: Parrilla Empotrada (60–90cm · 2-6 Flamas) + Campana", minMty: 6800, maxMty: 11200, minBou: 11500, maxBou: 18500 },
         { id: "torre_hornos", nombre: "Torre de Hornos Empotrada (Microondas + Horno + Gavetas Inferiores)", minMty: 5800, maxMty: 9800, minBou: 9500, maxBou: 14500 },
@@ -173,7 +177,7 @@ window.CLOSETS_MASTER = {
       ],
       rangosBase: {
         taller_mty: { min: 32000, max: 54000, refLargo: 3.6, minM2Extra: 7200, maxM2Extra: 9800 },
-        boutique_spgg: { min: 76000, max: 136000, refLargo: 4.2, minM2Extra: 13500, maxM2Extra: 19500 }
+        boutique_spgg: { min: 76000, max: 136000, refLargo: 4.2, minM2Extra: 18500, maxM2Extra: 23500 }
       }
     },
 
@@ -319,7 +323,7 @@ window.CLOSETS_MASTER = {
       const rendML = (this.estandaresSenior && this.estandaresSenior.reglasCocina && this.estandaresSenior.reglasCocina.cubiertasPiedra && this.estandaresSenior.reglasCocina.cubiertasPiedra.rendimientoPlacaML) || 4.8;
       const numPlacas = Math.max(1, Math.ceil(cubiertaML / rendML));
 
-      // Precio comercial llave en mano por placa instalada (incluye maquila + placa + gestión/plantillado Closets-Closets)
+      // Precio comercial llave en mano por placa instalada de 3.10 × 1.60 m (4.96 m²)
       const isCuarzo = ext.id === "cubierta_cuarzo";
       const precioPorPlaca = isCuarzo
         ? (gamaKey === "boutique_spgg" ? 34500 : 28500)
@@ -327,14 +331,45 @@ window.CLOSETS_MASTER = {
       return {
         precio: numPlacas * precioPorPlaca,
         numPlacas,
-        cubiertaML
+        cubiertaML,
+        precioPorPlaca,
+        rendML,
+        placaDim: "3.10 × 1.60 m"
       };
+    }
+
+    if (ext && ext.id === "backsplash_piedra" && params && params.categoria === "COCINA") {
+      const muroA = Math.max(1.8, Number(params.muroA_L || params.largo || 3.6));
+      const muroB = params.muroB_activo ? Number(params.muroB_L || 2.1) : 0;
+      const muroC = params.muroC_activo ? Number(params.muroC_L || 2.1) : 0;
+      const mlSplash = Math.max(1.6, Math.round((muroA - 0.65 + muroB + muroC) * 10) / 10);
+      const areaSplashM2 = mlSplash * 0.58;
+      const placasSplash = Math.max(1, Math.ceil(areaSplashM2 / 4.2));
+      const rateML = gamaKey === "boutique_spgg" ? 4900 : 3600;
+      const precioSplash = Math.round((mlSplash * rateML) / 500) * 500;
+      return {
+        precio: Math.max(gamaKey === "boutique_spgg" ? 11500 : 8500, precioSplash),
+        numPlacas: placasSplash,
+        cubiertaML: mlSplash,
+        precioPorPlaca: rateML,
+        rendML: 4.8,
+        placaDim: "3.10 × 1.60 m"
+      };
+    }
+
+    if (ext && ext.id === "alacenas_3muros" && params) {
+      const mB = params.muroB_activo ? Math.max(0.8, Number(params.muroB_L || 2.1) - 0.4) : 0;
+      const mC = params.muroC_activo ? Math.max(0.8, Number(params.muroC_L || 2.1) - 0.4) : 0;
+      const mlUppers = Math.max(1.2, Math.round((mB + mC) * 10) / 10);
+      const rateU = gamaKey === "boutique_spgg" ? 6800 : 4200;
+      const baseP = Math.round((mlUppers * rateU) / 100) * 100;
+      return { precio: Math.max(gamaKey === "boutique_spgg" ? 11500 : 6800, baseP), numPlacas: 0, cubiertaML: mlUppers, precioPorPlaca: rateU, rendML: 4.8 };
     }
 
     const pBase = gamaKey === "boutique_spgg"
       ? Math.round(((ext.minBou + ext.maxBou) / 2) / 100) * 100
       : Math.round(((ext.minMty + ext.maxMty) / 2) / 100) * 100;
-    return { precio: pBase, numPlacas: 0, cubiertaML: 0 };
+    return { precio: pBase, numPlacas: 0, cubiertaML: 0, precioPorPlaca: 0, rendML: 4.8 };
   },
 
   calcularRango: function (params, activeModules) {
@@ -372,7 +407,7 @@ window.CLOSETS_MASTER = {
     // Ajuste proporcional por altura si supera 2.40 m (ej. techos altos de 2.50 a 2.75 m)
     const altoNum = Number(params.alto || cat.altoDefault);
     if (altoNum > cat.altoDefault + 0.05) {
-      const factorAlto = 1 + ((altoNum - cat.altoDefault) * 0.18);
+      const factorAlto = 1 + ((altoNum - cat.altoDefault) * 0.38);
       precioBase *= factorAlto;
     }
 
@@ -396,12 +431,19 @@ window.CLOSETS_MASTER = {
       const numPlacas = Math.max(1, Math.ceil(cubiertaML / rendML));
       const usaCuarzo = extrasSeleccionados.includes("cubierta_cuarzo");
       const usaGranito = extrasSeleccionados.includes("cubierta_granito");
+      const precioPorPlacaCuarzo = gamaKey === "boutique_spgg" ? 34500 : 28500;
+      const precioPorPlacaGranito = gamaKey === "boutique_spgg" ? 26500 : 22500;
       piedraInfo = {
         aplica: true,
         seleccionada: usaCuarzo || usaGranito,
-        tipoLabel: usaCuarzo ? "Cuarzo de Ingeniería" : usaGranito ? "Granito Natural" : "Sin cubierta seleccionada",
+        tipoLabel: usaCuarzo ? "Cuarzo de Ingeniería (Placa 3.10×1.60 m)" : usaGranito ? "Granito Natural (Placa 3.10×1.60 m)" : "Sin cubierta seleccionada (Carpintería Base = 0 placas)",
         cubiertaML,
-        numPlacas
+        numPlacas,
+        rendML,
+        placaDim: "3.10 × 1.60 m",
+        requiereJuntaBarraLarga: Number(params.muroA_L || params.largo || 3.6) > 3.10,
+        precioPorPlacaCuarzo,
+        precioPorPlacaGranito
       };
     }
 
@@ -410,7 +452,7 @@ window.CLOSETS_MASTER = {
         const calc = this.calcularPrecioExtra(ext, params);
         extrasTotal += calc.precio;
         const labelLimpio = calc.numPlacas > 0
-          ? `${ext.nombre} (${calc.numPlacas} placa${calc.numPlacas > 1 ? "s" : ""})`
+          ? `${ext.nombre} (${calc.numPlacas} placa${calc.numPlacas > 1 ? "s" : ""} · cubre ${calc.cubiertaML} ML)`
           : ext.nombre;
         extrasDetalle.push(labelLimpio);
         extrasDesglose.push({
@@ -421,9 +463,42 @@ window.CLOSETS_MASTER = {
       }
     });
 
-    // 3. FLETE E INSTALACIÓN (Valor único por zona)
+    // 2B. CARGOS DINÁMICOS DEL MODELO 3D (Torres extra agregadas + Nicho microondas aéreo)
+    const modsArr = Array.isArray(activeModules) ? activeModules : [];
+    if (cat.id === "COCINA" && modsArr.length > 0) {
+      const towerMods = modsArr.filter((m) => m.schemaKey === "cocina_torre");
+      const paidByChecklist =
+        1 +
+        (extrasSeleccionados.includes("torre_hornos") ? 1 : 0) +
+        (extrasSeleccionados.includes("alacena_aparte") ? 1 : 0) +
+        (extrasSeleccionados.includes("alacena_torre_blum") ? 1 : 0);
+      const extraTowers = Math.max(0, towerMods.length - paidByChecklist);
+      if (extraTowers > 0) {
+        const perTower = gamaKey === "boutique_spgg" ? 13500 : 7500;
+        const tCost = extraTowers * perTower;
+        extrasTotal += tCost;
+        const tLbl = `🏗️ ${extraTowers} Torre${extraTowers > 1 ? "s" : ""} Piso-Techo Adicional${extraTowers > 1 ? "es" : ""} (3D)`;
+        extrasDetalle.push(tLbl);
+        extrasDesglose.push({ id: "torres_3d_extra", nombre: tLbl, precio: tCost });
+      }
+      const microAereoCount = modsArr.filter((m) => m.schemaKey === "cocina_alacena" && m.type === "microondas_aereo").length;
+      if (microAereoCount > 0) {
+        const microCost = microAereoCount * (gamaKey === "boutique_spgg" ? 2800 : 1800);
+        extrasTotal += microCost;
+        const mLbl = "⚡ Nicho Microondas Aéreo Reforzado (Voladizo 38cm)";
+        extrasDetalle.push(mLbl);
+        extrasDesglose.push({ id: "microondas_aereo_3d", nombre: mLbl, precio: microCost });
+      }
+    }
+
+    // 3. FLETE E INSTALACIÓN (Valor único por zona + maniobra para proyectos amplios)
     const zonaObj = this.zonas.find((z) => z.id === params.zona) || this.zonas[0];
-    const fleteMXN = Math.round(((zonaObj.fleteMin + zonaObj.fleteMax) / 2) / 100) * 100;
+    const baseFlete = Math.round(((zonaObj.fleteMin + zonaObj.fleteMax) / 2) / 100) * 100;
+    const hasIslandFlete = cat.id === "COCINA" && (sub === "COCINA_ISLA" || extrasSeleccionados.includes("isla_central"));
+    const fleteSurcharge = (cat.id === "COCINA" || cat.id === "WALKIN")
+      ? ((totalML >= 9.5 || hasIslandFlete) ? 3200 : (totalML >= 6.0 ? 1800 : 0))
+      : 0;
+    const fleteMXN = baseFlete + fleteSurcharge;
 
     // 4. PRECIO TOTAL ÚNICO ESTIMADO (Base + Checklist Adicionales + Flete)
     const totalMXN = Math.round((precioBase + extrasTotal + fleteMXN) / 500) * 500;

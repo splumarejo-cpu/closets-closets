@@ -125,10 +125,10 @@
   }
 }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261123_v21">
+  <link rel="stylesheet" href="styles.css?v=20261214_v34">
   <script src="js/three.min.js"></script>
   <script src="js/OrbitControls.js"></script>
-  <script src="js/catalogo-data.js?v=20261123_v21"></script>
+  <script src="js/catalogo-data.js?v=20261214_v34"></script>
 </head>
 <body>
 
@@ -386,57 +386,145 @@
           </div>
         </div>
 
-        <!-- CONTROLES RÁPIDOS DE COCINA (LIMPIO PARA CLIENTE, SIN TEXTO INTERNO DE TALLER) -->
+        <!-- CONTROLES RÁPIDOS DE COCINA (LIMPIO PARA CLIENTE, SIN SATURAR) -->
         <div class="kitchen-quick-card" id="seniorKitchenControls" style="display:none;">
           <div class="kitchen-quick-head">
             <span>🎛️ Ajustes Rápidos de Cocina</span>
             <small>Toca cualquier mueble en el 3D o usa estas opciones</small>
           </div>
-          <div class="sqc-row-2">
-            <div class="sqc-group">
-              <span class="sqc-label">🚰 Ubicación de Tarja</span>
-              <div class="sqc-pills" id="sqcSinkPosPills"></div>
-            </div>
-            <div class="sqc-group">
-              <span class="sqc-label">🔥 Ubicación de Parrilla / Estufa</span>
-              <div class="sqc-pills" id="sqcCookPosPills"></div>
-            </div>
+
+          <div class="sqc-subtabs" id="sqcSubTabs">
+            <button type="button" class="sqc-subtab active" data-sqctab="modulos">🧱 Módulos, Backsplash &amp; Ventana</button>
+            <button type="button" class="sqc-subtab" data-sqctab="torres">🗼 Torres por Lado de Muro</button>
           </div>
 
-          <div class="sqc-group">
-            <span class="sqc-label">🍳 Tipo de Cocción</span>
-            <div class="sqc-pills" id="sqcCookMode">
-              <button type="button" class="sqc-pill" data-type="parrilla_cajones" data-count="60">Parrilla 60cm</button>
-              <button type="button" class="sqc-pill active" data-type="parrilla_cajones" data-count="75">Parrilla 75cm</button>
-              <button type="button" class="sqc-pill" data-type="parrilla_cajones" data-count="90">Parrilla 90cm</button>
-              <button type="button" class="sqc-pill" data-type="parrilla_horno" data-count="1">Parrilla + Horno</button>
-              <button type="button" class="sqc-pill sqc-pill-warn" data-type="estufa_piso" data-count="1">Estufa de Piso 76cm</button>
-            </div>
-          </div>
-
-          <div class="sqc-row-2">
-            <div class="sqc-group">
-              <span class="sqc-label">🏛️ Alacenas Superiores</span>
-              <div class="sqc-pills" id="sqcUpperTierMode">
-                <button type="button" class="sqc-pill active" data-sobre="on">2 Pisos hasta Techo</button>
-                <button type="button" class="sqc-pill" data-sobre="off">1 Piso Estándar</button>
+          <div id="sqcPanelModulos">
+            <div class="sqc-grid-clean">
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqcSinkSelect">🚰 Ubicación de Tarja</label>
+                <select class="sqc-select" id="sqcSinkSelect"></select>
+              </div>
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqcCookSelect">🔥 Ubicación de Parrilla / Estufa</label>
+                <select class="sqc-select" id="sqcCookSelect"></select>
+              </div>
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqcCookModeSelect">🍳 Tipo de Cocción</label>
+                <select class="sqc-select" id="sqcCookModeSelect">
+                  <option value="parrilla_cajones:60">Parrilla 60cm (4 Flamas)</option>
+                  <option value="parrilla_cajones:75" selected>Parrilla 75cm (5 Flamas)</option>
+                  <option value="parrilla_cajones:90">Parrilla 90cm (6 Flamas)</option>
+                  <option value="parrilla_horno:1">Parrilla + Horno Bajo Empotrado</option>
+                  <option value="estufa_piso:1">Estufa de Piso 76cm (Corta Barra)</option>
+                </select>
+              </div>
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqcUpperSelect">🏛️ Alacenas Superiores / Ventana</label>
+                <select class="sqc-select" id="sqcUpperSelect">
+                  <option value="2tiers" selected>2 Pisos hasta Techo (Sobrealacena 42cm)</option>
+                  <option value="1tier">1 Piso Estándar</option>
+                  <option value="no_sink">🪟 Ventana sobre Tarja (Sin Alacena ahí)</option>
+                  <option value="none">⬇️ Solo Muebles Bajos (Sin Superiores)</option>
+                </select>
+              </div>
+              <div class="sqc-group" id="sqcUpperWallsGroup">
+                <label class="sqc-label" for="sqcUpperWallsSelect">🧱 Alacenas Flotantes en Muros</label>
+                <select class="sqc-select" id="sqcUpperWallsSelect">
+                  <option value="muro_a" selected>Solo Muro A (Retornos Libres)</option>
+                  <option value="ab">Muro A + Muro B Flotantes</option>
+                  <option value="all">Los 3 Muros (A + B + C Flotantes)</option>
+                </select>
+              </div>
+              <div class="sqc-group" id="sqcMicroUpperGroup">
+                <label class="sqc-label" for="sqcMicroUpperSelect">⚡ Microondas en Alacena Flotante</label>
+                <select class="sqc-select" id="sqcMicroUpperSelect">
+                  <option value="none" selected>No (En Torre / Barra)</option>
+                  <option value="a">⚡ Nicho Volado 38cm · Muro A</option>
+                  <option value="b">⚡ Nicho Volado 38cm · Muro B</option>
+                  <option value="c">⚡ Nicho Volado 38cm · Muro C</option>
+                </select>
+              </div>
+              <div class="sqc-group">
+                <label class="sqc-label" for="sqcBacksplashSelect">🪨 Backsplash en los 3 Muros</label>
+                <select class="sqc-select" id="sqcBacksplashSelect">
+                  <option value="auto" selected>Auto (Según Cubierta)</option>
+                  <option value="zoclo">Zoclo Sanitario Piedra (10 cm)</option>
+                  <option value="full">🪨 Backsplash Completo 58 cm (3 Muros)</option>
+                </select>
+              </div>
+              <div class="sqc-group" id="sqcCornerGroup">
+                <label class="sqc-label" for="sqcCornerSelect">📐 Esquinero &amp; Acceso Libre Tarja</label>
+                <select class="sqc-select" id="sqcCornerSelect">
+                  <option value="esquinero_lemans:auto" selected>Extraíble LeMans · Auto (Libra Tarja)</option>
+                  <option value="esquinero_lemans:muro_a">Extraíble LeMans · Abre Muro A (Frente)</option>
+                  <option value="esquinero_lemans:muro_b">Extraíble LeMans · Abre Muro B (Escuadra)</option>
+                  <option value="esquinero_entrepanos:auto">Entrepaños Corridos · Auto (Libra Tarja)</option>
+                  <option value="esquinero_entrepanos:muro_a">Entrepaños Corridos · Abre Muro A</option>
+                  <option value="esquinero_entrepanos:muro_b">Entrepaños Corridos · Abre Muro B</option>
+                  <option value="esquinero_cajon_entrepano:auto">Cajón + Entrepaños · Auto</option>
+                </select>
+                <small id="sqcCornerHint" style="display:block;font-size:11px;color:#059669;margin-top:3px;"></small>
               </div>
             </div>
-            <div class="sqc-group">
-              <span class="sqc-label">📏 Altura de Barra</span>
-              <div class="sqc-pills" id="sqcZocloMode">
-                <button type="button" class="sqc-pill active" data-zoclo="10">Estándar (91 cm)</button>
-                <button type="button" class="sqc-pill" data-zoclo="12">Alta (93 cm)</button>
-              </div>
+
+            <div class="sqc-toggle-strip" id="sqcToggleStrip">
+              <button type="button" class="sqc-pill" id="btnToggleSpice" data-spice="off">🧂 + Especiero 22 cm</button>
+              <button type="button" class="sqc-pill" id="btnToggleZoclo12" data-zoclo="10">📏 Barra Alta (93 cm)</button>
+              <button type="button" class="sqc-pill" id="btnToggleIsland" data-island="off">🏝️ + Isla Central</button>
             </div>
           </div>
 
-          <div class="sqc-group" id="sqcCornerGroup">
-            <span class="sqc-label">📐 Esquinero</span>
-            <div class="sqc-pills" id="sqcCornerMode">
-              <button type="button" class="sqc-pill active" data-corner="esquinero_lemans">Extraíble LeMans</button>
-              <button type="button" class="sqc-pill" data-corner="esquinero_entrepanos">Entrepaños Corridos</button>
-              <button type="button" class="sqc-pill" data-corner="esquinero_cajon_entrepano">Cajón + Entrepaños</button>
+          <div id="sqcPanelTorres" style="display:none;">
+            <div class="sqc-group">
+              <span class="sqc-label">📍 1. Elige un lado del muro (puedes poner varias torres juntas en el mismo lado)</span>
+              <div class="sqc-pills" id="sqcWallSideTabs">
+                <button type="button" class="sqc-pill" data-sidepos="left_a">⬅️ Izq. Muro A</button>
+                <button type="button" class="sqc-pill active" data-sidepos="right_a">➡️ Der. Muro A</button>
+                <button type="button" class="sqc-pill" data-sidepos="end_b">↙️ Remate Muro B</button>
+                <button type="button" class="sqc-pill" data-sidepos="end_c">↘️ Remate Muro C</button>
+                <button type="button" class="sqc-pill" data-sidepos="standalone">🏠 Área Aparte (Muro Separado)</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
+              <div class="sqc-pills" id="sqcSideTowerList" style="flex:1;"></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="sqc-pill" id="btnAddTowerOnSide">➕ Agregar Torre aquí</button>
+                <button type="button" class="sqc-pill" id="btnPairRefriHornos">🤝 Refri + Hornos Aledaños</button>
+              </div>
+            </div>
+
+            <div class="sqc-tower-subbox" id="sqcTowerEditorBox" style="margin-top:10px;">
+              <div class="sqc-grid-clean">
+                <div class="sqc-group">
+                  <label class="sqc-label" for="sqcTowerFamSelect">🗼 Tipo de Torre</label>
+                  <select class="sqc-select" id="sqcTowerFamSelect">
+                    <option value="torre_alacena">📦 Torre Alacena / Pantry</option>
+                    <option value="torre_blum">🗄️ Blum Space Tower (Gavetas)</option>
+                    <option value="torre_hornos">⚡ Torre de Hornos / Microondas</option>
+                    <option value="torre_refri">🧊 Torre / Nicho Refrigerador</option>
+                  </select>
+                </div>
+                <div class="sqc-group">
+                  <label class="sqc-label" id="sqcTowerVarSelectLbl" for="sqcTowerVarSelect">⚙️ Medida / Interior</label>
+                  <select class="sqc-select" id="sqcTowerVarSelect"></select>
+                </div>
+                <div class="sqc-group">
+                  <label class="sqc-label" for="sqcTowerMoveSelect">📍 Mover de lado</label>
+                  <select class="sqc-select" id="sqcTowerMoveSelect">
+                    <option value="left_a">Extremo Izquierdo (Muro A)</option>
+                    <option value="right_a">Extremo Derecho (Muro A)</option>
+                    <option value="end_b">Remate Escuadra (Muro B)</option>
+                    <option value="end_c">Remate Cierre U (Muro C)</option>
+                    <option value="standalone">🏠 Área Aparte (Muro Separado)</option>
+                  </select>
+                </div>
+                <div class="sqc-group" style="justify-content:flex-end;">
+                  <span class="sqc-label">↩️ Modo Singular</span>
+                  <button type="button" class="pop-btn-sec pop-btn-return" id="btnRemoveSelectedTower" style="margin-top:0;">↩️ Quitar Torre (Volver a Singular)</button>
+                </div>
+              </div>
+              <small id="sqcTowerHint" style="display:block;font-size:11px;color:#475569;margin-top:6px;"></small>
             </div>
           </div>
         </div>
@@ -650,7 +738,7 @@
     </button>
   </div>
 
-  <script src="js/cad-engine.js?v=20261123_v21"></script>
+  <script src="js/cad-engine.js?v=20261214_v34"></script>
   <script src="js/buba-metrics.js?v=20261123_v23"></script>
   <script src="js/buba-identity.js?v=20261123_v27"></script>
   <script>
@@ -683,6 +771,10 @@
         fondo: M.categorias[initCat].fondoDefault,
         acabadoId: acabadoMatch.id,
         piedraId: piedraMatch.id,
+        upperMode: "2tiers",
+        upperWalls: "muro_a",
+        backsplashMode: "auto",
+        activeTowerSlot: "cocina_torre",
         extras: [],
         zona: M.zonas[0].id
       };
@@ -813,7 +905,10 @@
           const lbl = document.createElement("label");
           lbl.className = "extra-check" + (isChecked ? " is-checked" : "");
           const checkedAttr = isChecked ? "checked" : "";
-          const placaTag = calc.numPlacas > 0 ? ` <small style="color:#64748B;">(${calc.numPlacas} placa${calc.numPlacas > 1 ? "s" : ""})</small>` : "";
+          const wallCov = state.muroB_activo ? (state.muroC_activo ? "Muro A + B + C" : "Muro A + Escuadra B") : "Muro A";
+          const placaTag = calc.numPlacas > 0
+            ? ` <small style="color:#475569;display:block;font-weight:500;">Cubre ${calc.cubiertaML} ML (${wallCov}) → <strong>${calc.numPlacas} placa${calc.numPlacas > 1 ? "s" : ""} de 3.10×1.60 m</strong> (Carpintería Base = 0 placas)</small>`
+            : "";
           lbl.innerHTML = `
             <div class="extra-check-left">
               <input type="checkbox" value="${ext.id}" ${checkedAttr}>
@@ -849,6 +944,7 @@
           updateAll();
         });
       }
+
 
       function syncSlidersBounds() {
         const cat = M.categorias[state.categoria];
@@ -1023,6 +1119,9 @@
           muroC_L: state.muroC_L,
           alto: state.alto,
           fondo: state.fondo,
+          upperMode: state.upperMode || "2tiers",
+          upperWalls: state.upperWalls || (state.extras.includes("alacenas_3muros") ? "all" : "muro_a"),
+          backsplashMode: state.backsplashMode === "auto" ? undefined : state.backsplashMode,
           extras: state.extras,
           zona: state.zona,
           acabadoId: acab.id,
@@ -1036,10 +1135,77 @@
         };
       }
 
+      let _inUpdateAll = false;
+      function calcLiveRange(p) {
+        const mods = (window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules) ? window.CAD_ENGINE.getActiveModules() : [];
+        return M.calcularRango(p, mods);
+      }
+
+      function syncQuoteSummaryDOM(p, r) {
+        const gamaObj = M.gamas[state.gama];
+        const totalML = r.totalML || state.muroA_L;
+        document.getElementById("outRange").textContent = "$" + r.totalMXN.toLocaleString("es-MX") + " MXN";
+        const mobilePriceVal = document.getElementById("mobileLivePriceVal");
+        const mobileML = document.getElementById("mobileLiveML");
+        if (mobilePriceVal) mobilePriceVal.textContent = "$" + r.totalMXN.toLocaleString("es-MX") + " MXN";
+        if (mobileML) mobileML.textContent = totalML.toFixed(2) + " ML";
+
+        const badgeGama = document.getElementById("stepBadgeGama");
+        const badgeExtras = document.getElementById("stepBadgeExtras");
+        if (badgeGama) badgeGama.textContent = `${p.acabadoNombre} · ${state.gama === "boutique_spgg" ? "Boutique" : "Taller MTY"}`;
+        if (badgeExtras) badgeExtras.textContent = r.extrasDesglose.length ? `${r.extrasDesglose.length} adicional(es)` : "Solo base";
+        document.getElementById("outGamaLabel").textContent = `${r.gamaNombre} · ${p.acabadoNombre} (${p.acabadoMarca}) · Base + ${r.extrasDesglose.length} adicional(es)`;
+        document.getElementById("outAnticipo").textContent = "$" + r.anticipo60MXN.toLocaleString("es-MX") + " MXN";
+        const outFin = document.getElementById("outFiniquito");
+        if (outFin) outFin.textContent = "$" + r.finiquito40MXN.toLocaleString("es-MX") + " MXN";
+        document.getElementById("outEntrega").textContent = gamaObj.entrega;
+
+        const qbBaseLabel = document.getElementById("qbBaseLabel");
+        const qbBaseVal = document.getElementById("qbBaseVal");
+        const qbExtrasList = document.getElementById("qbExtrasList");
+        const qbFleteLabel = document.getElementById("qbFleteLabel");
+        const qbFleteVal = document.getElementById("qbFleteVal");
+
+        if (qbBaseLabel && qbBaseVal) {
+          const piedraNote = state.categoria === "COCINA" ? " · Carpintería (0 placas)" : "";
+          qbBaseLabel.textContent = `🪵 Mueble Base (${totalML.toFixed(2)} ML × ${Math.round(state.alto * 100)} cm${piedraNote})`;
+          qbBaseVal.textContent = "$" + r.precioBaseMXN.toLocaleString("es-MX") + " MXN";
+        }
+        if (qbExtrasList) {
+          const juntaNote = r.piedraInfo && r.piedraInfo.requiereJuntaBarraLarga ? " · Barra >3.10m lleva unión de placa" : "";
+          const piedraWarnRow = (state.categoria === "COCINA" && r.piedraInfo && r.piedraInfo.aplica && !r.piedraInfo.seleccionada)
+            ? `<div class="qb-row qb-empty" style="border-left:2px solid #d97706;padding-left:6px;"><span>🪨 Cubierta Piedra: No incluida en Base (requiere ${r.piedraInfo.numPlacas} placa${r.piedraInfo.numPlacas > 1 ? "s" : ""} de 3.10×1.60m p/ ${r.piedraInfo.cubiertaML} ML${juntaNote})</span><strong>Opcional</strong></div>`
+            : "";
+          if (r.extrasDesglose.length === 0) {
+            qbExtrasList.innerHTML = piedraWarnRow || '<div class="qb-row qb-empty"><span>➕ Sin adicionales marcados (Solo Mueble Base)</span><strong>$0 MXN</strong></div>';
+          } else {
+            qbExtrasList.innerHTML = r.extrasDesglose.map(item => `
+              <div class="qb-row qb-extra-item">
+                <span>✓ ${item.nombre}</span>
+                <strong>+ $${item.precio.toLocaleString("es-MX")}</strong>
+              </div>
+            `).join("") + piedraWarnRow;
+          }
+        }
+        if (qbFleteLabel && qbFleteVal) {
+          const isAmp = (r.fleteMXN || 0) > 2200;
+          qbFleteLabel.textContent = `🚚 Flete${isAmp ? " & Maniobra Obra Amplia" : " e Instalación"} (${state.zona})`;
+          qbFleteVal.textContent = "+ $" + r.fleteMXN.toLocaleString("es-MX") + " MXN";
+        }
+      }
+
       function updateAll() {
         const p = currentPayload();
-        const r = M.calcularRango(p);
         const gamaObj = M.gamas[state.gama];
+        _inUpdateAll = true;
+        try {
+          if (window.CAD_ENGINE) {
+            window.CAD_ENGINE.rebuild(p);
+          }
+        } finally {
+          _inUpdateAll = false;
+        }
+        const r = calcLiveRange(p);
         const totalML = r.totalML || state.muroA_L;
         renderGamaBrands();
         renderTemporadaSelector();
@@ -1080,59 +1246,13 @@
         document.getElementById("gamaDescNote").textContent = `${gamaObj.material} · ${gamaObj.herraje}.`;
 
         renderExtras();
-        document.getElementById("outRange").textContent = "$" + r.totalMXN.toLocaleString("es-MX") + " MXN";
-        const mobilePriceVal = document.getElementById("mobileLivePriceVal");
-        const mobileML = document.getElementById("mobileLiveML");
-        if (mobilePriceVal) mobilePriceVal.textContent = "$" + r.totalMXN.toLocaleString("es-MX") + " MXN";
-        if (mobileML) mobileML.textContent = totalML.toFixed(2) + " ML";
-
-        const badgeGama = document.getElementById("stepBadgeGama");
-        const badgeExtras = document.getElementById("stepBadgeExtras");
-        if (badgeGama) badgeGama.textContent = `${p.acabadoNombre} · ${state.gama === "boutique_spgg" ? "Boutique" : "Taller MTY"}`;
-        if (badgeExtras) badgeExtras.textContent = r.extrasDesglose.length ? `${r.extrasDesglose.length} adicional(es)` : "Solo base";
-        document.getElementById("outGamaLabel").textContent = `${r.gamaNombre} · ${p.acabadoNombre} (${p.acabadoMarca}) · Base + ${r.extrasDesglose.length} adicional(es)`;
-        document.getElementById("outAnticipo").textContent = "$" + r.anticipo60MXN.toLocaleString("es-MX") + " MXN";
-        const outFin = document.getElementById("outFiniquito");
-        if (outFin) outFin.textContent = "$" + r.finiquito40MXN.toLocaleString("es-MX") + " MXN";
-        document.getElementById("outEntrega").textContent = gamaObj.entrega;
-
         const qbMaterialLabel = document.getElementById("qbMaterialLabel");
         const qbMaterialMarca = document.getElementById("qbMaterialMarca");
         if (qbMaterialLabel && qbMaterialMarca) {
           qbMaterialLabel.textContent = `🎨 ${tempData.badge || "Invierno 2027"}: ${p.acabadoNombre}`;
           qbMaterialMarca.textContent = p.acabadoMarca;
         }
-
-        const qbBaseLabel = document.getElementById("qbBaseLabel");
-        const qbBaseVal = document.getElementById("qbBaseVal");
-        const qbExtrasList = document.getElementById("qbExtrasList");
-        const qbFleteLabel = document.getElementById("qbFleteLabel");
-        const qbFleteVal = document.getElementById("qbFleteVal");
-
-        if (qbBaseLabel && qbBaseVal) {
-          qbBaseLabel.textContent = `🪵 Mueble Base (${totalML.toFixed(2)} ML × ${Math.round(state.alto * 100)} cm)`;
-          qbBaseVal.textContent = "$" + r.precioBaseMXN.toLocaleString("es-MX") + " MXN";
-        }
-        if (qbExtrasList) {
-          if (r.extrasDesglose.length === 0) {
-            qbExtrasList.innerHTML = '<div class="qb-row qb-empty"><span>➕ Sin adicionales marcados (Solo Mueble Base)</span><strong>$0 MXN</strong></div>';
-          } else {
-            qbExtrasList.innerHTML = r.extrasDesglose.map(item => `
-              <div class="qb-row qb-extra-item">
-                <span>✓ ${item.nombre}</span>
-                <strong>+ $${item.precio.toLocaleString("es-MX")}</strong>
-              </div>
-            `).join("");
-          }
-        }
-        if (qbFleteLabel && qbFleteVal) {
-          qbFleteLabel.textContent = `🚚 Flete e Instalación (${state.zona})`;
-          qbFleteVal.textContent = "+ $" + r.fleteMXN.toLocaleString("es-MX") + " MXN";
-        }
-
-        if (window.CAD_ENGINE) {
-          window.CAD_ENGINE.rebuild(p);
-        }
+        syncQuoteSummaryDOM(p, r);
         renderModuleInspector();
         renderKitchenQuickBar(p, r);
         if (typeof syncBubaSubAgentContext === "function") syncBubaSubAgentContext();
@@ -1196,142 +1316,337 @@
         const fixtures = (window.CAD_ENGINE && window.CAD_ENGINE.getKitchenFixtures)
           ? window.CAD_ENGINE.getKitchenFixtures()
           : { cookBayId: null, sinkBayId: null };
-        const eligibleBaseMods = mods.filter(m => m.schemaKey === "cocina_bajo");
-        const sinkPosWrap = document.getElementById("sqcSinkPosPills");
-        const cookPosWrap = document.getElementById("sqcCookPosPills");
+        const eligibleBaseMods = mods.filter(m => m.schemaKey === "cocina_bajo" && m.id !== "cocina_especiero");
 
         function shortZoneLabel(m, idx) {
-          if (m.id.startsWith("cocina_bajo_")) return "Mód " + (Number(m.id.replace("cocina_bajo_", "")) + 1);
-          if (m.id.startsWith("cocina_isla_")) return "Isla " + (Number(m.id.replace("cocina_isla_", "")) + 1);
-          if (m.id.startsWith("cocina_peninsula_")) return "Muro B · " + (Number(m.id.replace("cocina_peninsula_", "")) + 1);
-          if (m.id.startsWith("cocina_u_izq_")) return "Muro B · " + (Number(m.id.replace("cocina_u_izq_", "")) + 1);
-          if (m.id.startsWith("cocina_u_der_")) return "Muro C · " + (Number(m.id.replace("cocina_u_der_", "")) + 1);
+          if (m.id.startsWith("cocina_bajo_")) return "Muro A · Mód " + (Number(m.id.replace("cocina_bajo_", "")) + 1);
+          if (m.id.startsWith("cocina_isla_")) return "Isla · Mód " + (Number(m.id.replace("cocina_isla_", "")) + 1);
+          if (m.id.startsWith("cocina_peninsula_")) return "Muro B · Mód " + (Number(m.id.replace("cocina_peninsula_", "")) + 1);
+          if (m.id.startsWith("cocina_u_izq_")) return "Muro B · Mód " + (Number(m.id.replace("cocina_u_izq_", "")) + 1);
+          if (m.id.startsWith("cocina_u_der_")) return "Muro C · Mód " + (Number(m.id.replace("cocina_u_der_", "")) + 1);
           return "Mód " + (idx + 1);
         }
 
-        if (sinkPosWrap) {
-          sinkPosWrap.innerHTML = "";
-          eligibleBaseMods.forEach((m, idx) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            const isHere = m.id === fixtures.sinkBayId;
-            btn.className = "sqc-pill" + (isHere ? " active" : "");
-            btn.textContent = shortZoneLabel(m, idx) + (isHere ? " ✓" : "");
-            btn.addEventListener("click", () => {
-              if (window.CAD_ENGINE && window.CAD_ENGINE.setModuleCustomization) {
-                window.CAD_ENGINE.setModuleCustomization(m.id, { type: "tarja_puertas_botes", count: 2, door: "abatible_gola45" });
-                updateAll();
-              }
-            });
-            sinkPosWrap.appendChild(btn);
-          });
+        const sinkSel = document.getElementById("sqcSinkSelect");
+        if (sinkSel) {
+          sinkSel.innerHTML = eligibleBaseMods.map((m, idx) =>
+            `<option value="${m.id}"${m.id === fixtures.sinkBayId ? " selected" : ""}>${shortZoneLabel(m, idx)}</option>`
+          ).join("");
         }
-
-        if (cookPosWrap) {
-          cookPosWrap.innerHTML = "";
-          const currentCookMod = mods.find(m => m.id === fixtures.cookBayId);
-          const curCookType = currentCookMod ? currentCookMod.type : "parrilla_cajones";
-          const curCookCount = currentCookMod ? currentCookMod.count : 75;
-
-          eligibleBaseMods.forEach((m, idx) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            const isHere = m.id === fixtures.cookBayId;
-            btn.className = "sqc-pill" + (isHere ? " active" : "");
-            btn.textContent = shortZoneLabel(m, idx) + (isHere ? " ✓" : "");
-            btn.addEventListener("click", () => {
-              if (window.CAD_ENGINE && window.CAD_ENGINE.setModuleCustomization) {
-                window.CAD_ENGINE.setModuleCustomization(m.id, { type: curCookType, count: curCookCount, door: "none" });
-                updateAll();
-              }
-            });
-            cookPosWrap.appendChild(btn);
-          });
+        const cookSel = document.getElementById("sqcCookSelect");
+        if (cookSel) {
+          cookSel.innerHTML = eligibleBaseMods.map((m, idx) =>
+            `<option value="${m.id}"${m.id === fixtures.cookBayId ? " selected" : ""}>${shortZoneLabel(m, idx)}</option>`
+          ).join("");
         }
-
-        const hasDoubleUpperActive = (Number(state.alto || 2.4) - 1.52) > 0.80 || state.extras.includes("sobrealacena_42cm");
-        document.querySelectorAll("#sqcUpperTierMode .sqc-pill").forEach(btn => {
-          const isOn = btn.getAttribute("data-sobre") === "on";
-          btn.classList.toggle("active", isOn === hasDoubleUpperActive);
-        });
-        const cookMod = mods.find(m => m.id === fixtures.cookBayId) || mods.find(m => m.id === "cocina_bajo_0" || m.id === "cocina_bajo_1" || (m.zone && m.zone.includes("Cocción")));
-        if (cookMod) {
-          document.querySelectorAll("#sqcCookMode .sqc-pill").forEach(btn => {
-            const t = btn.getAttribute("data-type");
-            const c = Number(btn.getAttribute("data-count"));
-            const active = cookMod.type === t && (t !== "parrilla_cajones" || Number(cookMod.count) === c);
-            btn.classList.toggle("active", active);
-          });
+        const cookMod = mods.find(m => m.id === fixtures.cookBayId) || mods.find(m => m.id === "cocina_bajo_0" || m.id === "cocina_bajo_1");
+        const cookModeSel = document.getElementById("sqcCookModeSelect");
+        if (cookModeSel && cookMod) {
+          const valStr = `${cookMod.type}:${cookMod.count || 1}`;
+          if ([...cookModeSel.options].some(o => o.value === valStr)) cookModeSel.value = valStr;
         }
-
-        document.querySelectorAll("#sqcZocloMode .sqc-pill").forEach(btn => {
-          const is12 = btn.getAttribute("data-zoclo") === "12";
-          btn.classList.toggle("active", is12 === state.extras.includes("zoclo_12cm"));
-        });
+        const upperSel = document.getElementById("sqcUpperSelect");
+        if (upperSel) {
+          upperSel.value = state.upperMode || (((Number(state.alto || 2.4) - 1.52) > 0.80 || state.extras.includes("sobrealacena_42cm")) ? "2tiers" : "1tier");
+        }
+        const upperWallsGrp = document.getElementById("sqcUpperWallsGroup");
+        const upperWallsSel = document.getElementById("sqcUpperWallsSelect");
+        if (upperWallsGrp && upperWallsSel) {
+          const hasSide = state.muroB_activo || state.muroC_activo;
+          upperWallsGrp.style.display = (hasSide && state.upperMode !== "none") ? "" : "none";
+          const optAll = upperWallsSel.querySelector('option[value="all"]');
+          if (optAll) optAll.style.display = state.muroC_activo ? "" : "none";
+          if (!state.muroC_activo && state.upperWalls === "all") state.upperWalls = hasSide ? "ab" : "muro_a";
+          if (!hasSide && state.upperWalls !== "muro_a") state.upperWalls = "muro_a";
+          upperWallsSel.value = state.extras.includes("alacenas_3muros")
+            ? (state.muroC_activo ? "all" : (hasSide ? "ab" : "muro_a"))
+            : (state.upperWalls || "muro_a");
+        }
+        const microUpperGrp = document.getElementById("sqcMicroUpperGroup");
+        const microUpperSel = document.getElementById("sqcMicroUpperSelect");
+        if (microUpperGrp && microUpperSel) {
+          microUpperGrp.style.display = state.upperMode === "none" ? "none" : "";
+          const optB = microUpperSel.querySelector('option[value="b"]');
+          const optC = microUpperSel.querySelector('option[value="c"]');
+          if (optB) optB.style.display = (state.muroB_activo || state.muroC_activo) ? "" : "none";
+          if (optC) optC.style.display = state.muroC_activo ? "" : "none";
+          const curMicroMod = mods.find(m => m.schemaKey === "cocina_alacena" && m.type === "microondas_aereo");
+          if (curMicroMod) {
+            microUpperSel.value = curMicroMod.id.startsWith("cocina_alacena_b_") ? "b" : (curMicroMod.id.startsWith("cocina_alacena_c_") ? "c" : "a");
+          } else {
+            microUpperSel.value = "none";
+          }
+        }
+        const bsSel = document.getElementById("sqcBacksplashSelect");
+        if (bsSel) {
+          bsSel.value = state.backsplashMode && state.backsplashMode !== "auto"
+            ? state.backsplashMode
+            : (state.extras.includes("backsplash_piedra") ? "full" : "auto");
+        }
         const cornerMod = mods.find(m => m.id.startsWith("cocina_esquinero_"));
-        if (cornerMod) {
-          document.querySelectorAll("#sqcCornerMode .sqc-pill").forEach(btn => {
-            btn.classList.toggle("active", btn.getAttribute("data-corner") === cornerMod.type);
-          });
+        const cornerSel = document.getElementById("sqcCornerSelect");
+        if (cornerMod && cornerSel) {
+          const cVal = `${cornerMod.type}:${cornerMod.requestedOpenSide || "auto"}`;
+          if ([...cornerSel.options].some(o => o.value === cVal)) cornerSel.value = cVal;
+          const hintEl = document.getElementById("sqcCornerHint");
+          if (hintEl) {
+            const sideLbl = cornerMod.openSide === "muro_b" ? "Escuadra (Muro B)" : "Frente (Muro A)";
+            hintEl.style.color = cornerMod.sinkCollision ? "#dc2626" : "#059669";
+            hintEl.textContent = cornerMod.sinkCollision
+              ? `⚠️ Abre hacia ${sideLbl} y choca con tarja; cambia apertura.`
+              : `✓ Abriendo hacia ${sideLbl} (libre de choque con tarja).`;
+          }
+        }
+
+        const btnSpice = document.getElementById("btnToggleSpice");
+        if (btnSpice) btnSpice.classList.toggle("active", state.extras.includes("especiero_20cm"));
+        const btnZoc12 = document.getElementById("btnToggleZoclo12");
+        if (btnZoc12) btnZoc12.classList.toggle("active", state.extras.includes("zoclo_12cm"));
+        const btnIsl = document.getElementById("btnToggleIsland");
+        if (btnIsl) btnIsl.classList.toggle("active", state.extras.includes("isla_central") || state.subtipo === "COCINA_ISLA");
+
+        // --- Sub-pestaña Torres por Lado ---
+        const towerMods = mods.filter(m => m.schemaKey === "cocina_torre");
+        if (!state.activeWallSide) state.activeWallSide = state.muroC_activo ? "end_c" : "right_a";
+        if (state.activeWallSide === "end_b" && !(state.muroB_activo || state.muroC_activo)) state.activeWallSide = "left_a";
+        if (state.activeWallSide === "end_c" && !state.muroC_activo) state.activeWallSide = "right_a";
+
+        const sideLabels = {
+          left_a: "⬅️ Izq. Muro A",
+          right_a: "➡️ Der. Muro A",
+          end_b: "↙️ Remate B",
+          end_c: "↘️ Remate C",
+          standalone: "🏠 Área Aparte"
+        };
+        document.querySelectorAll("#sqcWallSideTabs .sqc-pill").forEach(btn => {
+          const sp = btn.getAttribute("data-sidepos");
+          if (sp === "end_b") btn.style.display = (state.muroB_activo || state.muroC_activo) ? "" : "none";
+          if (sp === "end_c") btn.style.display = state.muroC_activo ? "" : "none";
+          const cntHere = towerMods.filter(t => (t.towerPos || "right_a") === sp).length;
+          btn.textContent = `${sideLabels[sp] || sp} (${cntHere})`;
+          btn.classList.toggle("active", sp === state.activeWallSide);
+        });
+
+        const sideTowers = towerMods.filter(t => (t.towerPos || "right_a") === state.activeWallSide);
+        if (!state.activeTowerSlot || !sideTowers.some(t => t.id === state.activeTowerSlot)) {
+          state.activeTowerSlot = sideTowers[0] ? sideTowers[0].id : null;
+        }
+        const listWrap = document.getElementById("sqcSideTowerList");
+        if (listWrap) {
+          listWrap.innerHTML = "";
+          if (sideTowers.length === 0) {
+            listWrap.innerHTML = `<span style="font-size:12px;color:#64748b;">Sin torres en este lado (muebles singulares). Pulsa <strong>+ Agregar Torre aquí</strong>.</span>`;
+          } else {
+            sideTowers.forEach((tw, idx) => {
+              const chip = document.createElement("div");
+              chip.className = "sqc-tower-item" + (tw.id === state.activeTowerSlot ? " active" : "");
+              const shortT = tw.type === "torre_refri" ? `🧊 Refri ${tw.count || 85}cm` : tw.type === "torre_hornos" ? "⚡ Hornos" : tw.type === "torre_blum" ? "🗄️ Blum" : "📦 Pantry";
+              chip.innerHTML = `<span>${idx + 1}. ${shortT}</span><button type="button" class="sqc-tower-del" title="Quitar torre">✕</button>`;
+              chip.addEventListener("click", (ev) => {
+                if (ev.target && ev.target.classList.contains("sqc-tower-del")) {
+                  if (tw.id === "cocina_alacena_aparte") state.extras = state.extras.filter(x => x !== "alacena_aparte");
+                  if (window.CAD_ENGINE && window.CAD_ENGINE.removeKitchenTower) window.CAD_ENGINE.removeKitchenTower(tw.id);
+                  renderExtras();
+                  updateAll();
+                  return;
+                }
+                state.activeTowerSlot = tw.id;
+                updateAll();
+              });
+              listWrap.appendChild(chip);
+            });
+          }
+        }
+
+        const editorBox = document.getElementById("sqcTowerEditorBox");
+        const activeMod = sideTowers.find(t => t.id === state.activeTowerSlot);
+        if (editorBox) {
+          editorBox.style.display = activeMod ? "block" : "none";
+          if (activeMod) {
+            const famSel = document.getElementById("sqcTowerFamSelect");
+            const varSel = document.getElementById("sqcTowerVarSelect");
+            const varLbl = document.getElementById("sqcTowerVarSelectLbl");
+            const moveSel = document.getElementById("sqcTowerMoveSelect");
+            const varHint = document.getElementById("sqcTowerHint");
+            if (famSel) famSel.value = activeMod.type;
+            if (moveSel) {
+              moveSel.querySelectorAll("option").forEach(op => {
+                if (op.value === "end_b") op.disabled = !(state.muroB_activo || state.muroC_activo);
+                if (op.value === "end_c") op.disabled = !state.muroC_activo;
+              });
+              moveSel.value = activeMod.towerPos || state.activeWallSide;
+            }
+            const schemas = (window.CAD_ENGINE && window.CAD_ENGINE.getModuleSchemas) ? window.CAD_ENGINE.getModuleSchemas() : null;
+            if (varSel && schemas && schemas.cocina_torre) {
+              const tDef = schemas.cocina_torre.types.find(t => t.id === activeMod.type) || schemas.cocina_torre.types[0];
+              if (varLbl) varLbl.textContent = `⚙️ ${tDef.countLabel || "Interior / Medida"}`;
+              varSel.innerHTML = (tDef.counts || []).map(c =>
+                `<option value="${c.val}"${Number(c.val) === Number(activeMod.count) ? " selected" : ""}>${c.txt}</option>`
+              ).join("");
+              if (varHint) {
+                varHint.textContent = activeMod.type === "torre_refri"
+                  ? "Ajusta el ancho real del nicho (70 / 85 / 92 / 100 cm) y reserva espacio automático sin encimar módulos."
+                  : activeMod.type === "torre_hornos"
+                  ? "También puedes poner horno bajo parrilla desde 'Tipo de Cocción -> Parrilla + Horno Bajo'."
+                  : "Las torres en Área Aparte se dibujan sobre su muro independiente sin afectar el desarrollo de tu cocina.";
+              }
+            }
+          }
         }
       }
 
       if (window.CAD_ENGINE && window.CAD_ENGINE.onModulesUpdated) {
         window.CAD_ENGINE.onModulesUpdated(() => {
+          if (_inUpdateAll) return;
           const p = currentPayload();
-          const r = M.calcularRango(p);
+          const r = calcLiveRange(p);
+          syncQuoteSummaryDOM(p, r);
           renderModuleInspector();
           renderKitchenQuickBar(p, r);
         });
       }
 
-      // Wire Kitchen Quick Controls once
-      document.querySelectorAll("#sqcUpperTierMode .sqc-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const wantSobre = btn.getAttribute("data-sobre") === "on";
-          if (wantSobre) {
-            if (!state.extras.includes("sobrealacena_42cm")) state.extras.push("sobrealacena_42cm");
-            if (state.alto < 2.4) { state.alto = 2.4; inpAlto.value = 2.4; }
-          } else {
-            state.extras = state.extras.filter(x => x !== "sobrealacena_42cm");
-            if (state.alto > 2.30) { state.alto = 2.25; inpAlto.value = 2.25; }
-          }
-          renderExtras();
-          updateAll();
+      // Wire Kitchen Quick Controls once (Menú Limpio v32)
+      document.querySelectorAll("#sqcSubTabs .sqc-subtab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const dest = tab.getAttribute("data-sqctab");
+          document.querySelectorAll("#sqcSubTabs .sqc-subtab").forEach(t => t.classList.toggle("active", t === tab));
+          const pMod = document.getElementById("sqcPanelModulos");
+          const pTor = document.getElementById("sqcPanelTorres");
+          if (pMod) pMod.style.display = dest === "modulos" ? "block" : "none";
+          if (pTor) pTor.style.display = dest === "torres" ? "block" : "none";
         });
       });
 
-      // Wire Senior Kitchen Quick Controls
-      document.querySelectorAll("#sqcCookMode .sqc-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const t = btn.getAttribute("data-type");
-          const c = Number(btn.getAttribute("data-count"));
-          const mods = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
-          const fixtures = window.CAD_ENGINE && window.CAD_ENGINE.getKitchenFixtures ? window.CAD_ENGINE.getKitchenFixtures() : {};
-          const cookMod = mods.find(m => m.id === fixtures.cookBayId) || mods.find(m => m.schemaKey === "cocina_bajo");
+      const sinkSelEl = document.getElementById("sqcSinkSelect");
+      if (sinkSelEl) {
+        sinkSelEl.addEventListener("change", () => {
+          if (window.CAD_ENGINE && window.CAD_ENGINE.setModuleCustomization) {
+            window.CAD_ENGINE.setModuleCustomization(sinkSelEl.value, { type: "tarja_puertas_botes", count: 2, door: "abatible_gola45" });
+            updateAll();
+          }
+        });
+      }
+
+      const cookSelEl = document.getElementById("sqcCookSelect");
+      if (cookSelEl) {
+        cookSelEl.addEventListener("change", () => {
+          if (window.CAD_ENGINE && window.CAD_ENGINE.setModuleCustomization) {
+            const modsNow = window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
+            const fx = window.CAD_ENGINE.getKitchenFixtures ? window.CAD_ENGINE.getKitchenFixtures() : {};
+            const cMod = modsNow.find(m => m.id === fx.cookBayId);
+            window.CAD_ENGINE.setModuleCustomization(cookSelEl.value, {
+              type: cMod ? cMod.type : "parrilla_cajones",
+              count: cMod ? cMod.count : 75,
+              door: "none"
+            });
+            updateAll();
+          }
+        });
+      }
+
+      const cookModeSelEl = document.getElementById("sqcCookModeSelect");
+      if (cookModeSelEl) {
+        cookModeSelEl.addEventListener("change", () => {
+          const [t, cStr] = String(cookModeSelEl.value || "parrilla_cajones:75").split(":");
+          const c = Number(cStr || 75);
+          const modsNow = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
+          const fx = window.CAD_ENGINE && window.CAD_ENGINE.getKitchenFixtures ? window.CAD_ENGINE.getKitchenFixtures() : {};
+          const cookMod = modsNow.find(m => m.id === fx.cookBayId) || modsNow.find(m => m.schemaKey === "cocina_bajo");
           if (cookMod && window.CAD_ENGINE.setModuleCustomization) {
             window.CAD_ENGINE.setModuleCustomization(cookMod.id, { type: t, count: c, door: "none" });
             updateAll();
           }
         });
-      });
+      }
 
-      document.querySelectorAll("#sqcZocloMode .sqc-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const want12 = btn.getAttribute("data-zoclo") === "12";
-          if (want12) {
-            if (!state.extras.includes("zoclo_12cm")) state.extras.push("zoclo_12cm");
+      const upperSelEl = document.getElementById("sqcUpperSelect");
+      if (upperSelEl) {
+        upperSelEl.addEventListener("change", () => {
+          const uMode = upperSelEl.value || "2tiers";
+          const wantSobre = uMode === "2tiers" || uMode === "no_sink";
+          state.upperMode = uMode;
+          if (wantSobre) {
+            if (!state.extras.includes("sobrealacena_42cm")) state.extras.push("sobrealacena_42cm");
+            if (state.alto < 2.4) { state.alto = 2.4; inpAlto.value = 2.4; }
           } else {
-            state.extras = state.extras.filter(x => x !== "zoclo_12cm");
+            state.extras = state.extras.filter(x => x !== "sobrealacena_42cm");
+            if (uMode === "1tier" && state.alto > 2.30) { state.alto = 2.25; inpAlto.value = 2.25; }
           }
           renderExtras();
           updateAll();
         });
-      });
+      }
 
-      document.querySelectorAll("#sqcCornerMode .sqc-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const cType = btn.getAttribute("data-corner");
+      const upperWallsSelEl = document.getElementById("sqcUpperWallsSelect");
+      if (upperWallsSelEl) {
+        upperWallsSelEl.addEventListener("change", () => {
+          const uw = upperWallsSelEl.value || "muro_a";
+          state.upperWalls = uw;
+          if (uw === "all" || uw === "ab") {
+            if (!state.extras.includes("alacenas_3muros")) state.extras.push("alacenas_3muros");
+            if (state.upperMode === "none") state.upperMode = "2tiers";
+          } else {
+            state.extras = state.extras.filter(x => x !== "alacenas_3muros");
+          }
+          renderExtras();
+          updateAll();
+        });
+      }
+
+      const microUpperSelEl = document.getElementById("sqcMicroUpperSelect");
+      if (microUpperSelEl) {
+        microUpperSelEl.addEventListener("change", () => {
+          const wall = microUpperSelEl.value || "none";
+          if (!window.CAD_ENGINE || !window.CAD_ENGINE.getActiveModules) return;
+          const modsNow = window.CAD_ENGINE.getActiveModules();
+          modsNow.filter(m => m.schemaKey === "cocina_alacena" && m.type === "microondas_aereo").forEach(prev => {
+            window.CAD_ENGINE.setModuleCustomization(prev.id, { type: "entrepanos_alacena", count: 2, door: state.gama === "boutique_spgg" ? "aventos" : "abatible" });
+          });
+          if (wall !== "none") {
+            if (wall === "b" && state.upperWalls === "muro_a") {
+              state.upperWalls = state.muroC_activo ? "all" : "ab";
+              if (!state.extras.includes("alacenas_3muros")) state.extras.push("alacenas_3muros");
+            } else if (wall === "c" && state.upperWalls !== "all") {
+              state.upperWalls = "all";
+              if (!state.extras.includes("alacenas_3muros")) state.extras.push("alacenas_3muros");
+            }
+            if (state.upperMode === "none") state.upperMode = "2tiers";
+            updateAll();
+            const freshMods = window.CAD_ENGINE.getActiveModules();
+            const targetUpper = freshMods.find(m =>
+              m.schemaKey === "cocina_alacena" && !m.id.startsWith("cocina_sobrealacena") &&
+              (wall === "b" ? m.id.startsWith("cocina_alacena_b_") : wall === "c" ? m.id.startsWith("cocina_alacena_c_") : /^cocina_alacena_\d+$/.test(m.id))
+            ) || freshMods.find(m => m.schemaKey === "cocina_alacena" && !m.id.startsWith("cocina_sobrealacena"));
+            if (targetUpper) {
+              window.CAD_ENGINE.setModuleCustomization(targetUpper.id, { type: "microondas_aereo", count: 1, door: "none" });
+            }
+          }
+          renderExtras();
+          updateAll();
+        });
+      }
+
+      const bsSelEl = document.getElementById("sqcBacksplashSelect");
+      if (bsSelEl) {
+        bsSelEl.addEventListener("change", () => {
+          const bs = bsSelEl.value || "auto";
+          state.backsplashMode = bs;
+          if (bs === "full") {
+            if (!state.extras.includes("backsplash_piedra")) state.extras.push("backsplash_piedra");
+          } else {
+            state.extras = state.extras.filter(x => x !== "backsplash_piedra");
+          }
+          renderExtras();
+          updateAll();
+        });
+      }
+
+
+      const cornerSelEl = document.getElementById("sqcCornerSelect");
+      if (cornerSelEl) {
+        cornerSelEl.addEventListener("change", () => {
+          const [cType, side] = String(cornerSelEl.value || "esquinero_lemans:auto").split(":");
           if (cType === "esquinero_lemans") {
             if (!state.extras.includes("esquinero_lemans")) state.extras.push("esquinero_lemans");
           } else {
@@ -1339,12 +1654,154 @@
           }
           renderExtras();
           if (window.CAD_ENGINE && window.CAD_ENGINE.setModuleCustomization) {
-            window.CAD_ENGINE.setModuleCustomization("cocina_esquinero_izq", { type: cType, count: 2, door: "abatible_gola45" });
-            window.CAD_ENGINE.setModuleCustomization("cocina_esquinero_der", { type: cType, count: 2, door: "abatible_gola45" });
+            window.CAD_ENGINE.setModuleCustomization("cocina_esquinero_izq", { type: cType, count: 2, door: "abatible_gola45", openSide: side });
+            window.CAD_ENGINE.setModuleCustomization("cocina_esquinero_der", { type: cType, count: 2, door: "abatible_gola45", openSide: side });
           }
           updateAll();
         });
+      }
+
+      const btnToggleSpice = document.getElementById("btnToggleSpice");
+      if (btnToggleSpice) {
+        btnToggleSpice.addEventListener("click", () => {
+          if (state.extras.includes("especiero_20cm")) state.extras = state.extras.filter(x => x !== "especiero_20cm");
+          else state.extras.push("especiero_20cm");
+          renderExtras();
+          updateAll();
+        });
+      }
+
+      const btnToggleZoc12 = document.getElementById("btnToggleZoclo12");
+      if (btnToggleZoc12) {
+        btnToggleZoc12.addEventListener("click", () => {
+          if (state.extras.includes("zoclo_12cm")) state.extras = state.extras.filter(x => x !== "zoclo_12cm");
+          else state.extras.push("zoclo_12cm");
+          renderExtras();
+          updateAll();
+        });
+      }
+
+      const btnToggleIsland = document.getElementById("btnToggleIsland");
+      if (btnToggleIsland) {
+        btnToggleIsland.addEventListener("click", () => {
+          if (state.extras.includes("isla_central")) {
+            state.extras = state.extras.filter(x => x !== "isla_central");
+            if (state.subtipo === "COCINA_ISLA") {
+              state.subtipo = state.muroC_activo ? "COCINA_U" : (state.muroB_activo ? "COCINA_L_PENINSULA" : "COCINA_LINEAL");
+              renderSubtipos();
+            }
+          } else {
+            state.extras.push("isla_central");
+          }
+          renderExtras();
+          updateAll();
+        });
+      }
+
+
+      // --- Multi-Torre por Lado de Muro ---
+      document.querySelectorAll("#sqcWallSideTabs .sqc-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeWallSide = btn.getAttribute("data-sidepos") || "right_a";
+          state.activeTowerSlot = null;
+          updateAll();
+        });
       });
+
+      const btnAddTower = document.getElementById("btnAddTowerOnSide");
+      if (btnAddTower) {
+        btnAddTower.addEventListener("click", () => {
+          const targetSide = state.activeWallSide || "right_a";
+          if (window.CAD_ENGINE && window.CAD_ENGINE.addKitchenTower) {
+            const existing = (window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : []).filter(m => m.schemaKey === "cocina_torre");
+            const nextType = !existing.some(t => t.type === "torre_refri") ? "torre_refri" : (!existing.some(t => t.type === "torre_hornos") ? "torre_hornos" : "torre_alacena");
+            const newId = window.CAD_ENGINE.addKitchenTower(targetSide, nextType);
+            state.activeTowerSlot = newId;
+            if (targetSide === "standalone" && !state.extras.includes("alacena_aparte")) {
+              state.extras.push("alacena_aparte");
+              renderExtras();
+            }
+            updateAll();
+          }
+        });
+      }
+
+      const btnPairRH = document.getElementById("btnPairRefriHornos");
+      if (btnPairRH) {
+        btnPairRH.addEventListener("click", () => {
+          const sharedPos = state.activeWallSide || (state.muroC_activo ? "end_c" : (state.muroB_activo ? "end_b" : "right_a"));
+          if (window.CAD_ENGINE && window.CAD_ENGINE.setModuleCustomization) {
+            window.CAD_ENGINE.setModuleCustomization("cocina_torre_izq", { type: "torre_refri", count: 85, door: "none", pos: sharedPos });
+            window.CAD_ENGINE.setModuleCustomization("cocina_torre", { type: "torre_hornos", count: 1, door: "none", pos: sharedPos });
+          }
+          if (!state.extras.includes("torre_hornos")) state.extras.push("torre_hornos");
+          state.activeWallSide = sharedPos;
+          state.activeTowerSlot = "cocina_torre_izq";
+          renderExtras();
+          updateAll();
+        });
+      }
+
+
+      const famSelEl = document.getElementById("sqcTowerFamSelect");
+      if (famSelEl) {
+        famSelEl.addEventListener("change", () => {
+          const slotId = state.activeTowerSlot;
+          if (!slotId || !window.CAD_ENGINE) return;
+          const fam = famSelEl.value;
+          const defCnt = fam === "torre_refri" ? 85 : (fam === "torre_hornos" ? 1 : 5);
+          window.CAD_ENGINE.setModuleCustomization(slotId, {
+            type: fam,
+            count: defCnt,
+            door: (fam === "torre_alacena" || fam === "torre_blum") ? "abatible_gola45" : "none",
+            pos: state.activeWallSide
+          });
+          updateAll();
+        });
+      }
+
+      const varSelEl = document.getElementById("sqcTowerVarSelect");
+      if (varSelEl) {
+        varSelEl.addEventListener("change", () => {
+          const slotId = state.activeTowerSlot;
+          if (!slotId || !window.CAD_ENGINE) return;
+          const fam = famSelEl ? famSelEl.value : "torre_alacena";
+          window.CAD_ENGINE.setModuleCustomization(slotId, {
+            type: fam,
+            count: Number(varSelEl.value || 5),
+            door: (fam === "torre_alacena" || fam === "torre_blum") ? "abatible_gola45" : "none",
+            pos: state.activeWallSide
+          });
+          updateAll();
+        });
+      }
+
+      const moveSelEl = document.getElementById("sqcTowerMoveSelect");
+      if (moveSelEl) {
+        moveSelEl.addEventListener("change", () => {
+          const slotId = state.activeTowerSlot;
+          const newPos = moveSelEl.value;
+          if (!slotId || !window.CAD_ENGINE) return;
+          window.CAD_ENGINE.setModuleCustomization(slotId, { pos: newPos });
+          state.activeWallSide = newPos;
+          updateAll();
+        });
+      }
+
+      const btnRemTw = document.getElementById("btnRemoveSelectedTower");
+      if (btnRemTw) {
+        btnRemTw.addEventListener("click", () => {
+          const slotId = state.activeTowerSlot;
+          if (!slotId || !window.CAD_ENGINE || !window.CAD_ENGINE.removeKitchenTower) return;
+          if (slotId === "cocina_alacena_aparte") {
+            state.extras = state.extras.filter(x => x !== "alacena_aparte");
+            renderExtras();
+          }
+          window.CAD_ENGINE.removeKitchenTower(slotId);
+          state.activeTowerSlot = null;
+          updateAll();
+        });
+      }
 
       // Eventos Muros A, B, C
       inpMuroA.addEventListener("input", () => {
@@ -1380,6 +1837,10 @@
 
       chkMuroC.addEventListener("change", () => {
         state.muroC_activo = chkMuroC.checked;
+        if (state.muroC_activo && !state.muroB_activo) {
+          state.muroB_activo = true;
+          if (chkMuroB) chkMuroB.checked = true;
+        }
         syncSubtipoFromWalls();
         updateAll();
       });
@@ -1454,7 +1915,7 @@
 
       async function triggerSheetDownload() {
         const p = currentPayload();
-        const r = M.calcularRango(p);
+        const r = calcLiveRange(p);
         const { dataUrl } = await window.CAD_ENGINE.exportLaminaPNG(p, r);
         const a = document.createElement("a");
         a.href = dataUrl;
@@ -1523,6 +1984,9 @@
             Number(state.fondo.toFixed(2))
           ],
           x: Array.isArray(state.extras) ? [...state.extras] : [],
+          um: state.upperMode || "2tiers",
+          uw: state.upperWalls || "muro_a",
+          bm: state.backsplashMode || "auto",
           z: state.zona,
           pr: r ? r.totalMXN : 0,
           ...(compactCust ? { b: compactCust } : {}),
@@ -1574,6 +2038,9 @@
             state.fondo = Number(parsed.m[4]) || cat.fondoDefault;
           }
           state.extras = Array.isArray(parsed.x) ? parsed.x.filter(Boolean) : [];
+          state.upperMode = (parsed.um && ["2tiers", "1tier", "no_sink", "none"].includes(parsed.um)) ? parsed.um : "2tiers";
+          state.upperWalls = (parsed.uw && ["muro_a", "ab", "all"].includes(parsed.uw)) ? parsed.uw : (state.extras.includes("alacenas_3muros") ? "all" : "muro_a");
+          state.backsplashMode = (parsed.bm && ["auto", "zoclo", "full"].includes(parsed.bm)) ? parsed.bm : "auto";
           if (parsed.z && M.zonas.some(z => z.id === parsed.z)) state.zona = parsed.z;
           syncSlidersBounds();
           inpAlto.value = state.alto;
@@ -1600,14 +2067,14 @@
       window.exportBubaLaminaDataUrl = async function () {
         if (!window.CAD_ENGINE || !window.CAD_ENGINE.exportLaminaPNG) return "";
         const p = currentPayload();
-        const r = M.calcularRango(p);
+        const r = calcLiveRange(p);
         const out = await window.CAD_ENGINE.exportLaminaPNG(p, r);
         return (out && out.dataUrl) ? out.dataUrl : "";
       };
 
       const ingBuyBtn = document.getElementById("ingBuyBtn"); if (ingBuyBtn) ingBuyBtn.addEventListener("click", () => {
         const p = currentPayload();
-        const r = M.calcularRango(p);
+        const r = calcLiveRange(p);
         const pkgEl = document.querySelector('input[name="ingPkg"]:checked');
         const pkg = pkgEl ? pkgEl.value : "Esencial";
         const mods = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
@@ -1653,7 +2120,7 @@
 
       function buildFullWaUrlForDesign(includeClientInfo) {
         const p = currentPayload();
-        const r = M.calcularRango(p);
+        const r = calcLiveRange(p);
         const rangoStr = "$" + r.totalMXN.toLocaleString("es-MX") + " MXN (Base $" + r.precioBaseMXN.toLocaleString("es-MX") + " + Adicionales $" + r.extrasMXN.toLocaleString("es-MX") + ")";
         const activeMods = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules
           ? window.CAD_ENGINE.getActiveModules()
@@ -2183,7 +2650,7 @@
         bubaChatBody.appendChild(uDiv);
 
         const p = currentPayload();
-        const r = M.calcularRango(p);
+        const r = calcLiveRange(p);
         const mods = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
         const totalML = (r.totalML || state.muroA_L).toFixed(2);
         const rangoStr = "$" + r.totalMXN.toLocaleString("es-MX") + " MXN";
@@ -2231,7 +2698,7 @@
 
       function syncBubaSubAgentContext() {
         const p = currentPayload();
-        const r = M.calcularRango(p);
+        const r = calcLiveRange(p);
         const mods = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
         const totalML = (r.totalML || state.muroA_L).toFixed(2);
         const rangoStr = "$" + r.totalMXN.toLocaleString("es-MX") + " MXN";
@@ -2283,7 +2750,7 @@
             btn.addEventListener("click", () => {
               // Refrescar respuesta con las medidas actuales en vivo
               const freshP = currentPayload();
-              const freshR = M.calcularRango(freshP);
+              const freshR = calcLiveRange(freshP);
               const freshMods = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
               const freshMenu = getAdaptiveMenuForCurrentState(freshP, freshR, freshMods);
               const targetItem = freshMenu.items.find(x => x.id === item.id) || item;
@@ -2308,7 +2775,7 @@
 
       function buildBubaWhatsAppReport(customDuda) {
         const p = currentPayload();
-        const r = M.calcularRango(p);
+        const r = calcLiveRange(p);
         const mods = window.CAD_ENGINE && window.CAD_ENGINE.getActiveModules ? window.CAD_ENGINE.getActiveModules() : [];
         const fixtures = window.CAD_ENGINE && window.CAD_ENGINE.getKitchenFixtures ? window.CAD_ENGINE.getKitchenFixtures() : {};
         const totalMLStr = (r.totalML || state.muroA_L).toFixed(2);

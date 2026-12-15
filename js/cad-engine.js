@@ -342,6 +342,17 @@
           ],
           defaultCount: 2,
           allowDoors: true
+        },
+        {
+          id: "microondas_aereo",
+          label: "⚡ Nicho Microondas en Alacena Flotante",
+          countLabel: "Estilo de Nicho:",
+          counts: [
+            { val: 1, txt: "Nicho Abierto (Voladizo 38cm) + Puerta Alta" },
+            { val: 2, txt: "Con Puerta Elevable Aventos (Oculto)" }
+          ],
+          defaultCount: 1,
+          allowDoors: false
         }
       ],
       doors: [
@@ -353,16 +364,17 @@
     },
 
     cocina_torre: {
-      label: "Torre Lateral Piso a Techo (240cm)",
+      label: "Torre Piso a Techo (240cm)",
       types: [
         {
           id: "torre_alacena",
-          label: "📦 Torre Alacena Despensero c/ Entrepaños",
-          countLabel: "Número de Entrepaños:",
+          label: "📦 Torre Alacena / Pantry",
+          countLabel: "Distribución Interna Alacena:",
           counts: [
-            { val: 4, txt: "4 Entrepaños Espaciosos" },
-            { val: 5, txt: "5 Entrepaños Estándar" },
-            { val: 6, txt: "6 Entrepaños Despensa" }
+            { val: 5, txt: "Solo Entrepaños (5 Niveles Regulables)" },
+            { val: 6, txt: "Solo Entrepaños Alta Despensa (6 Niveles)" },
+            { val: 2, txt: "Combinada (2 Gavetas Inferiores + 3 Entrepaños)" },
+            { val: 1, txt: "Escobero / Limpieza Vertical + Repisa Alta" }
           ],
           defaultCount: 5,
           allowDoors: true
@@ -381,19 +393,28 @@
         },
         {
           id: "torre_hornos",
-          label: "⚡ Torre de Hornos (Micro + Horno + Gavetas)",
-          countLabel: "Gavetas Caceroleras Inferiores:",
+          label: "⚡ Torre de Hornos / Microondas",
+          countLabel: "Configuración de Hornos:",
           counts: [
-            { val: 2, txt: "2 Gavetas Caceroleras + Hornos Empotrados" },
-            { val: 3, txt: "3 Gavetas + Hornos Empotrados" }
+            { val: 1, txt: "Horno + Microondas (2 en 1 · Doble Nicho)" },
+            { val: 2, txt: "Horno y Microondas Separados + 2 Gavetas" },
+            { val: 3, txt: "Solo Horno Empotrado (+ 3 Gavetas y Alacena)" },
+            { val: 4, txt: "Solo Microondas Empotrado (+ Cajones y Alacena)" }
           ],
-          defaultCount: 2,
+          defaultCount: 1,
           allowDoors: false
         },
         {
           id: "torre_refri",
-          label: "🧊 Nicho Refrigerador + Alacena Superior",
-          counts: null,
+          label: "🧊 Torre / Nicho Refrigerador (Medidas Reales)",
+          countLabel: "Tamaño del Refrigerador:",
+          counts: [
+            { val: 70, txt: "Compacto 1 Puerta (70 cm ancho)" },
+            { val: 85, txt: "Estándar 2 Puertas (85 cm ancho)" },
+            { val: 92, txt: "Grande Dúplex / Side-by-Side (92 cm ancho)" },
+            { val: 100, txt: "Jumbo French Door 3-4 Puertas (100 cm ancho)" }
+          ],
+          defaultCount: 85,
           allowDoors: false
         }
       ],
@@ -1465,20 +1486,48 @@
   }
 
   function buildKitchenCornerBay(opts) {
-    const { cx, cyBase, cz, bayW, bayH, bayD, bayKey, zone, defaultType = "esquinero_lemans" } = opts;
+    const {
+      cx,
+      cyBase,
+      cz,
+      bayW,
+      bayH,
+      bayD,
+      bayKey,
+      zone,
+      defaultType = "esquinero_lemans",
+      isLeftCorner = true,
+      sinkAdjacentMuroA = false,
+      sinkAdjacentMuroB = false
+    } = opts;
     const group = new THREE.Group();
     group.position.set(cx, cyBase, cz);
-    rootGroup.add(group);
 
     const custom = bayCustomizations[bayKey] || {};
     const type = custom.type || defaultType;
     const count = Number(custom.count !== undefined ? custom.count : 2);
     const door = custom.door !== undefined ? custom.door : "abatible_gola45";
+    const requestedSide = custom.openSide || "auto";
+    let effectiveSide = requestedSide;
+    if (requestedSide !== "muro_a" && requestedSide !== "muro_b") {
+      effectiveSide = (sinkAdjacentMuroA && !sinkAdjacentMuroB) ? "muro_b" : "muro_a";
+    }
+    const sinkCollision = (effectiveSide === "muro_a" && sinkAdjacentMuroA) || (effectiveSide === "muro_b" && sinkAdjacentMuroB);
+    if (effectiveSide === "muro_b") {
+      group.rotation.y = isLeftCorner ? Math.PI / 2 : -Math.PI / 2;
+    }
+    rootGroup.add(group);
 
     const t = 0.016;
     const mangueteH = 0.055;
     const modWCm = Math.round(bayW * 100);
     const doorsCountTxt = bayW >= 0.58 ? `2 Puertas de ${Math.round((bayW * 100) / 2)} cm` : `1 Puerta de ${modWCm} cm`;
+    const sideBadge = effectiveSide === "muro_b"
+      ? "Abre hacia Escuadra (Muro B)"
+      : "Abre hacia Frente (Muro A)";
+    const collisionTxt = sinkCollision
+      ? " ⚠️ Choca con zona de Tarja — cambia el sentido en Ajustes Rápidos."
+      : " ✓ Libre de choque con cajón/puerta de Tarja.";
 
     const modInfo = {
       id: bayKey,
@@ -1489,7 +1538,10 @@
       configurable: true,
       type: type,
       count: count,
-      door: door
+      door: door,
+      openSide: effectiveSide,
+      requestedOpenSide: requestedSide,
+      sinkCollision: sinkCollision
     };
 
     addCadBox(t, bayH, bayD, -bayW / 2 + t / 2, bayH / 2, 0, { parent: group, moduleInfo: modInfo });
@@ -1501,13 +1553,13 @@
     const usableH = bayH - mangueteH - t;
 
     if (type === "esquinero_lemans") {
-      modInfo.title = `⚙️ Esquinero Extraíble LeMans (${doorsCountTxt})`;
-      modInfo.desc = `Módulo en escuadra con 2 bandejas articuladas extraíbles (45 kg) que salen fuera del mueble. Manguete 5.5 cm + ${getDoorLabel("cocina_esquinero", door)}.`;
+      modInfo.title = `⚙️ Esquinero Extraíble LeMans · ${sideBadge}`;
+      modInfo.desc = `Módulo en escuadra con 2 bandejas articuladas extraíbles (45 kg) que salen hacia ${effectiveSide === "muro_b" ? "Muro B" : "Muro A"}.${collisionTxt} Manguete 5.5 cm + ${getDoorLabel("cocina_esquinero", door)}.`;
       addCadBox(bayW - 0.12, 0.024, bayD - 0.12, 0, usableH * 0.36, 0, { accent: true, parent: group, explode: [0, 0, 0.28], moduleInfo: modInfo });
       addCadBox(bayW - 0.12, 0.024, bayD - 0.12, 0, usableH * 0.72, 0, { accent: true, parent: group, explode: [0, 0, 0.34], moduleInfo: modInfo });
     } else if (type === "esquinero_cajon_entrepano") {
-      modInfo.title = `🗄️ Esquinero Mixto: 1 Cajón + ${count} Entrepaño${count > 1 ? "s" : ""}`;
-      modInfo.desc = `Esquinero con 1 cajón superior + ${count} entrepaño${count > 1 ? "s" : ""} corrido${count > 1 ? "s" : ""} inferior${count > 1 ? "es" : ""} · ${doorsCountTxt}.`;
+      modInfo.title = `🗄️ Esquinero Mixto: 1 Cajón + ${count} Entrepaño${count > 1 ? "s" : ""} · ${sideBadge}`;
+      modInfo.desc = `Esquinero con 1 cajón superior + ${count} entrepaño${count > 1 ? "s" : ""} corrido${count > 1 ? "s" : ""} (${doorsCountTxt}).${collisionTxt}`;
       const topDrawH = 0.16;
       addCadBox(bayW - 2 * t - 0.008, topDrawH, bayD - 0.04, 0, usableH - topDrawH / 2, 0.015, {
         accent: true,
@@ -1526,8 +1578,8 @@
       registerModule(modInfo);
       return modInfo;
     } else {
-      modInfo.title = `📐 Esquinero c/ ${count} Entrepaño${count > 1 ? "s" : ""} (${doorsCountTxt})`;
-      modInfo.desc = `Módulo en escuadra con ${count} entrepaño${count > 1 ? "s" : ""} corrido${count > 1 ? "s" : ""} reforzado${count > 1 ? "s" : ""} Sistema 32 · ${getDoorLabel("cocina_esquinero", door)}.`;
+      modInfo.title = `📐 Esquinero c/ ${count} Entrepaño${count > 1 ? "s" : ""} · ${sideBadge}`;
+      modInfo.desc = `Módulo en escuadra con ${count} entrepaño${count > 1 ? "s" : ""} corrido${count > 1 ? "s" : ""} reforzado${count > 1 ? "s" : ""} Sistema 32 (${doorsCountTxt}).${collisionTxt}`;
       for (let s = 1; s <= count; s++) {
         addCadBox(bayW - 2 * t - 0.01, 0.016, bayD - 0.04, 0, (usableH / (count + 1)) * s, 0, { parent: group, moduleInfo: modInfo });
       }
@@ -1537,6 +1589,105 @@
     addModuleHitBox(bayW, bayH, bayD, 0, bayH / 2, 0, modInfo, group);
     registerModule(modInfo);
     return modInfo;
+  }
+
+  function drawSink3D(sinkW, yCounterTop, bayD, group, modInfo) {
+    const sW = Math.min(0.82, Math.max(0.56, sinkW));
+    // Marco perimetral acero inox sobre cubierta
+    addCadBox(sW, 0.016, 0.48, 0, yCounterTop + 0.008, 0.02, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    // Dos tinas / cubas interiores hundidas + coladeras centrales
+    const bowlW = (sW - 0.07) / 2;
+    [-sW * 0.23, sW * 0.23].forEach((bx) => {
+      addCadBox(bowlW, 0.036, 0.37, bx, yCounterTop - 0.010, 0.02, { glass: true, accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+      addCadBox(0.055, 0.008, 0.055, bx, yCounterTop - 0.024, 0.02, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    });
+    // Monomando cuello de ganso estilizado + base + maneral lateral
+    addCadBox(0.048, 0.018, 0.048, 0, yCounterTop + 0.022, -0.18, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    addCadBox(0.024, 0.28, 0.024, 0, yCounterTop + 0.16, -0.18, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    addCadBox(0.022, 0.022, 0.16, 0, yCounterTop + 0.30, -0.11, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    addCadBox(0.022, 0.055, 0.022, 0, yCounterTop + 0.275, -0.04, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    addCadBox(0.06, 0.016, 0.016, 0.04, yCounterTop + 0.05, -0.17, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+  }
+
+  function drawCooktop3D(pW, yCounterTop, nFlamas, group, modInfo) {
+    // Placa cristal templado / acero inox empotrada
+    addCadBox(pW, 0.020, 0.50, 0, yCounterTop + 0.010, 0.02, { glass: true, accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    // Parrillas de hierro fundido + quemadores visibles
+    const positions = nFlamas >= 6
+      ? [[-pW * 0.32, -0.09], [0, -0.09], [pW * 0.32, -0.09], [-pW * 0.32, 0.10], [0, 0.10], [pW * 0.32, 0.10]]
+      : nFlamas === 4
+      ? [[-pW * 0.24, -0.09], [pW * 0.24, -0.09], [-pW * 0.24, 0.10], [pW * 0.24, 0.10]]
+      : [[-pW * 0.30, -0.09], [pW * 0.30, -0.09], [0, 0.01], [-pW * 0.30, 0.11], [pW * 0.30, 0.11]];
+    positions.forEach(([qx, qz], idx) => {
+      const qS = idx === 2 && positions.length === 5 ? 0.13 : 0.095;
+      addCadBox(qS, 0.010, qS, qx, yCounterTop + 0.023, 0.01 + qz, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+      // Rejillas en cruz
+      addCadBox(qS + 0.05, 0.008, 0.012, qx, yCounterTop + 0.030, 0.01 + qz, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+      addCadBox(0.012, 0.008, qS + 0.05, qx, yCounterTop + 0.030, 0.01 + qz, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    });
+    // Perillas metálicas frontales
+    const kCount = Math.min(5, positions.length);
+    for (let k = 0; k < kCount; k++) {
+      const kx = -pW * 0.30 + (k * (pW * 0.60)) / Math.max(1, kCount - 1);
+      addCadBox(0.022, 0.014, 0.022, kx, yCounterTop + 0.024, 0.23, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
+    }
+  }
+
+  function drawOvenFront3D(w, h, cy, czFront, isMicro, group, modInfo, explodeVec) {
+    const exp = explodeVec || [0, 0, 0.20];
+    // Marco perimetral metálico
+    addCadBox(w, h, 0.03, 0, cy, czFront, { accent: true, parent: group, explode: exp, moduleInfo: modInfo });
+    // Ventana vidrio negro/ahumado
+    const winW = isMicro ? w * 0.66 : w * 0.80;
+    const winX = isMicro ? -w * 0.10 : 0;
+    const winH = isMicro ? h * 0.68 : h * 0.56;
+    const winY = isMicro ? cy : cy - h * 0.05;
+    addCadBox(winW, winH, 0.016, winX, winY, czFront + 0.012, { glass: true, accent: true, parent: group, explode: exp, moduleInfo: modInfo });
+    if (isMicro) {
+      // Panel digital táctil lateral
+      addCadBox(w * 0.16, h * 0.72, 0.016, w * 0.36, cy, czFront + 0.012, { accent: true, parent: group, explode: exp, moduleInfo: modInfo });
+    } else {
+      // Manija horizontal superior + tira de perillas de control
+      addCadBox(w * 0.76, 0.018, 0.026, 0, cy + h * 0.26, czFront + 0.024, { accent: true, parent: group, explode: exp, moduleInfo: modInfo });
+      [-w * 0.30, -w * 0.15, w * 0.15, w * 0.30].forEach((kx) => {
+        addCadBox(0.022, 0.022, 0.018, kx, cy + h * 0.40, czFront + 0.018, { accent: true, parent: group, explode: exp, moduleInfo: modInfo });
+      });
+    }
+  }
+
+  function drawRangeHood3D(hoodW, ductH, group, info) {
+    // Campana en T invertida: cuerpo extractor + panel LED/botones + ducto telescópico al techo
+    addCadBox(hoodW, 0.085, 0.48, 0, 0.08, -0.04, { accent: true, parent: group, explode: [0, 0.14, 0], moduleInfo: info });
+    addCadBox(hoodW * 0.72, 0.032, 0.020, 0, 0.08, 0.20, { glass: true, accent: true, parent: group, explode: [0, 0.14, 0], moduleInfo: info });
+    addCadBox(0.28, ductH, 0.28, 0, 0.12 + ductH / 2, -0.14, { accent: true, parent: group, moduleInfo: info });
+  }
+
+  function drawFridgeSilhouette3D(fW, fH, fD, fridgeWidthCm, group, modInfo) {
+    // Cuerpo refrigerador dentro del nicho
+    addCadBox(fW, fH, fD, 0, fH / 2, 0, { glass: true, accent: true, parent: group, moduleInfo: modInfo });
+    if (fridgeWidthCm >= 98) {
+      // Jumbo French Door (puertas francesas arriba + gaveta congelador abajo + dispensador)
+      addCadBox(0.012, fH * 0.64, 0.018, 0, fH * 0.66, fD / 2 + 0.008, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(fW * 0.94, 0.014, 0.018, 0, fH * 0.34, fD / 2 + 0.008, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.016, fH * 0.34, 0.026, -0.04, fH * 0.66, fD / 2 + 0.022, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.016, fH * 0.34, 0.026, 0.04, fH * 0.66, fD / 2 + 0.022, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(fW * 0.44, 0.016, 0.026, 0, fH * 0.28, fD / 2 + 0.022, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.16, 0.24, 0.016, -fW * 0.24, fH * 0.64, fD / 2 + 0.010, { glass: true, accent: true, parent: group, moduleInfo: modInfo });
+    } else if (fridgeWidthCm >= 90) {
+      // Dúplex Side-by-Side (división vertical completa + 2 manijas + dispensador)
+      addCadBox(0.012, fH * 0.94, 0.018, 0, fH * 0.50, fD / 2 + 0.008, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.016, fH * 0.46, 0.026, -0.04, fH * 0.52, fD / 2 + 0.022, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.016, fH * 0.46, 0.026, 0.04, fH * 0.52, fD / 2 + 0.022, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.16, 0.24, 0.016, -fW * 0.26, fH * 0.62, fD / 2 + 0.010, { glass: true, accent: true, parent: group, moduleInfo: modInfo });
+    } else if (fridgeWidthCm >= 80) {
+      // Estándar 2 Puertas Top/Bottom
+      addCadBox(fW * 0.94, 0.014, 0.018, 0, fH * 0.70, fD / 2 + 0.008, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.016, fH * 0.20, 0.024, fW * 0.38, fH * 0.82, fD / 2 + 0.020, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(0.016, fH * 0.36, 0.024, fW * 0.38, fH * 0.44, fD / 2 + 0.020, { accent: true, parent: group, moduleInfo: modInfo });
+    } else {
+      // Compacto 1 Puerta
+      addCadBox(0.016, fH * 0.42, 0.024, fW * 0.38, fH * 0.55, fD / 2 + 0.020, { accent: true, parent: group, moduleInfo: modInfo });
+    }
   }
 
   function buildKitchenBaseBay(opts) {
@@ -1601,19 +1752,8 @@
         explode: [0, 0, 0.30],
         moduleInfo: modInfo
       });
-      addCadBox(bayW * 0.72, stoveH * 0.44, 0.02, 0, -zocloH + stoveH * 0.42, bayD / 2 + 0.025, {
-        glass: true,
-        accent: true,
-        parent: group,
-        explode: [0, 0, 0.34],
-        moduleInfo: modInfo
-      });
-      addCadBox(bayW - 0.04, 0.03, bayD - 0.04, 0, bayH + 0.02, 0, {
-        accent: true,
-        parent: group,
-        explode: [0, 0.16, 0.30],
-        moduleInfo: modInfo
-      });
+      drawOvenFront3D(bayW * 0.78, stoveH * 0.48, -zocloH + stoveH * 0.44, bayD / 2 + 0.012, false, group, modInfo, [0, 0, 0.34]);
+      drawCooktop3D(bayW - 0.04, bayH + 0.015, 5, group, modInfo);
       addModuleHitBox(bayW, stoveH + 0.08, bayD + 0.04, 0, -zocloH + stoveH / 2, 0, modInfo, group);
       registerModule(modInfo);
       return modInfo;
@@ -1658,9 +1798,7 @@
         addCadBox(bayW * 0.34, 0.38, 0.34, bayW * 0.20, 0.22, 0.04, { accent: true, parent: group, explode: [0, 0, 0.22], moduleInfo: modInfo });
         addBayDoorLocal(bayW, bayH, bayD, door, group, modInfo, { explodeZ: 0.34 });
       }
-      addCadBox(Math.min(0.74, bayW - 0.08), 0.022, 0.44, 0, bayH + 0.052, 0.02, { accent: true, parent: group, explode: [0, 0.24, 0], moduleInfo: modInfo });
-      addCadBox(0.03, 0.30, 0.03, 0, bayH + 0.21, -0.15, { accent: true, parent: group, moduleInfo: modInfo });
-      addCadBox(0.12, 0.03, 0.03, 0, bayH + 0.36, -0.11, { accent: true, parent: group, moduleInfo: modInfo });
+      drawSink3D(Math.min(0.76, bayW - 0.06), bayH + 0.042, bayD, group, modInfo);
 
       addModuleHitBox(bayW, bayH + 0.38, bayD, 0, (bayH + 0.38) / 2, 0, modInfo, group);
       registerModule(modInfo);
@@ -1669,9 +1807,9 @@
 
     if (type === "parrilla_cajones") {
       const pCm = (count === 60 || count === 75 || count === 90) ? count : 75;
-      const nFlamas = pCm === 60 ? "4 Flamas" : pCm === 90 ? "6 Flamas" : "5 Flamas";
-      modInfo.title = `🔥 Bajo Parrilla ${pCm}cm (${nFlamas}): 2 Cubierteros + 1 Cacerolero`;
-      modInfo.desc = `Zona de cocción única dimensionada a parrilla de ${pCm} cm (${nFlamas}): 2 cajones medianos superiores para cubiertos + 1 gaveta cacerolera grande abajo (45 kg) con Gola a 45°.`;
+      const nFlamas = pCm === 60 ? 4 : pCm === 90 ? 6 : 5;
+      modInfo.title = `🔥 Bajo Parrilla ${pCm}cm (${nFlamas} Flamas): 2 Cubierteros + 1 Cacerolero`;
+      modInfo.desc = `Zona de cocción única dimensionada a parrilla de ${pCm} cm (${nFlamas} flamas): 2 cajones medianos superiores para cubiertos + 1 gaveta cacerolera grande abajo (45 kg) con Gola a 45°.`;
 
       const gap = 0.010;
       const hGrande = usableH * 0.44;
@@ -1697,34 +1835,18 @@
       });
 
       const pW = Math.min(bayW + 0.12, pCm / 100);
-      addCadBox(pW, 0.024, 0.50, 0, bayH + 0.052, 0.02, {
-        accent: true,
-        parent: group,
-        explode: [0, 0.24, 0],
-        moduleInfo: modInfo
-      });
+      drawCooktop3D(pW, bayH + 0.042, nFlamas, group, modInfo);
     } else if (type === "parrilla_horno") {
-      modInfo.title = `🔥 Bajo Parrilla + Horno Empotrado (Sin Base)`;
-      modInfo.desc = `Zona de cocción única: parrilla superior empotrada en cubierta + horno de 60 cm montado directamente en el gabinete bajo.`;
-      addCadBox(innerW - 0.02, usableH * 0.78, 0.03, 0, usableH * 0.54, bayD / 2 + 0.005, {
-        glass: true,
-        accent: true,
-        parent: group,
-        explode: [0, 0, 0.24],
-        moduleInfo: modInfo
-      });
+      modInfo.title = `🔥 Bajo Parrilla + Horno Empotrado`;
+      modInfo.desc = `Zona de cocción única: parrilla superior empotrada en cubierta + horno de 60 cm integrado directamente en el mueble bajo cocción (+ cajón cacerolero inferior).`;
+      drawOvenFront3D(innerW - 0.02, usableH * 0.74, usableH * 0.56, bayD / 2 - 0.004, false, group, modInfo, [0, 0, 0.24]);
       addCadBox(innerW, usableH * 0.16, bayD - 0.04, 0, usableH * 0.09, 0.015, {
         accent: true,
         parent: group,
         explode: [0, 0, 0.18],
         moduleInfo: modInfo
       });
-      addCadBox(Math.min(0.75, bayW - 0.04), 0.024, 0.50, 0, bayH + 0.052, 0.02, {
-        accent: true,
-        parent: group,
-        explode: [0, 0.24, 0],
-        moduleInfo: modInfo
-      });
+      drawCooktop3D(Math.min(0.75, bayW - 0.04), bayH + 0.042, 5, group, modInfo);
     } else if (type === "cajones_cocina") {
       modInfo.title = count === 3
         ? "2 Cajones Medianos (Cubiertos) + 1 Cacerolero Grande"
@@ -1828,45 +1950,87 @@
   }
 
   function buildKitchenUpperBay(opts) {
-    const { cx, cyBase, cz, bayW, bayH, bayD, bayKey, zone, defaultCfg, isSecondTier = false } = opts;
+    const { cx, cyBase, cz, rotY = 0, bayW, bayH, bayD, bayKey, zone, defaultCfg, isSecondTier = false } = opts;
     const group = new THREE.Group();
     group.position.set(cx, cyBase, cz);
+    group.rotation.y = rotY;
     rootGroup.add(group);
 
     const custom = bayCustomizations[bayKey] || {};
-    const type = custom.type || defaultCfg.type || "entrepanos_alacena";
+    const type = (!isSecondTier && custom.type) ? custom.type : (defaultCfg.type || "entrepanos_alacena");
     const count = Number(custom.count !== undefined ? custom.count : (defaultCfg.count || (isSecondTier ? 1 : 2)));
-    const door = custom.door !== undefined ? custom.door : (type === "vitrina_led" ? "cristal" : (defaultCfg.door || "abatible"));
+    const door = (type === "microondas_aereo")
+      ? "none"
+      : (custom.door !== undefined ? custom.door : (type === "vitrina_led" ? "cristal" : (defaultCfg.door || "abatible")));
 
     const t = 0.016;
-    addCadBox(t, bayH, bayD, -bayW / 2 + t / 2, bayH / 2, 0, { accent: isSecondTier, parent: group });
-    addCadBox(t, bayH, bayD, bayW / 2 - t / 2, bayH / 2, 0, { accent: isSecondTier, parent: group });
-    addCadBox(bayW - 2 * t, t, bayD, 0, t / 2, 0, { accent: isSecondTier, parent: group });
-    addCadBox(bayW - 2 * t, t, bayD, 0, bayH - t / 2, 0, { accent: isSecondTier, parent: group });
-    addCadBox(bayW - 2 * t, bayH, 0.01, 0, bayH / 2, -bayD / 2 + 0.005, { parent: group });
-
-    const isVitrina = type === "vitrina_led" || door === "cristal";
+    const isMicroUpper = !isSecondTier && type === "microondas_aereo";
+    const isVitrina = !isMicroUpper && (type === "vitrina_led" || door === "cristal");
     const modWCm = Math.round(bayW * 100);
-    const fondoCm = Math.round(bayD * 100);
-    const doorLeavesTxt = (door !== "none" && door !== "aventos" && bayW >= 0.58)
-      ? `2 Hojas de ${Math.round(modWCm / 2)}cm`
-      : getDoorLabel("cocina_alacena", door);
+    const fondoCm = Math.round((isMicroUpper ? Math.max(bayD, 0.38) : bayD) * 100);
+    const doorLeavesTxt = isMicroUpper
+      ? (count === 2 ? "Puerta Elevable Aventos" : "Nicho Abierto + Puerta Alta")
+      : ((door !== "none" && door !== "aventos" && bayW >= 0.58)
+        ? `2 Hojas de ${Math.round(modWCm / 2)}cm`
+        : getDoorLabel("cocina_alacena", door));
 
     const modInfo = {
       id: bayKey,
       zone: zone,
       title: isSecondTier
         ? `🏛️ 2° Piso Sobrealacena (${fondoCm}cm Fondo · ${doorLeavesTxt})`
-        : (isVitrina ? `Vitrina 1° Piso (${fondoCm}cm Fondo · ${count} Repisas)` : `Alacena 1° Piso (${fondoCm}cm Fondo · ${count} Ent.)`),
+        : (isMicroUpper
+          ? `⚡ Nicho Microondas Aéreo (${fondoCm}cm Fondo · ${doorLeavesTxt})`
+          : (isVitrina ? `Vitrina 1° Piso (${fondoCm}cm Fondo · ${count} Repisas)` : `Alacena 1° Piso (${fondoCm}cm Fondo · ${count} Ent.)`)),
       desc: isSecondTier
         ? `Sobrealacena volumétrica de 2° piso a techo con ${fondoCm} cm de fondo (+10 cm en voladizo frontal sobre la alacena de 32 cm) · ${doorLeavesTxt}.`
-        : `Alacena flotada de 1° piso a ${fondoCm} cm de fondo ergonómico con ${count} entrepaño${count > 1 ? "s" : ""} Sistema 32 · ${doorLeavesTxt}.`,
+        : (isMicroUpper
+          ? `Alacena flotante con repisa reforzada de ${fondoCm} cm de fondo en voladizo para microondas + compartimento superior · ${doorLeavesTxt}.`
+          : `Alacena flotada de 1° piso a ${fondoCm} cm de fondo ergonómico con ${count} entrepaño${count > 1 ? "s" : ""} Sistema 32 · ${doorLeavesTxt}.`),
       schemaKey: "cocina_alacena",
       configurable: true,
       type: type,
       count: count,
       door: door
     };
+
+    if (isMicroUpper) {
+      const microD = Math.max(bayD, 0.38);
+      const zCenterMicro = -bayD / 2 + microD / 2;
+      const nicheH = Math.min(0.38, Math.max(0.30, bayH * 0.62));
+      const topCompH = Math.max(0, bayH - nicheH);
+
+      // Costados del nicho a fondo microondas (38 cm) y fondo respaldo
+      addCadBox(t, bayH, microD, -bayW / 2 + t / 2, bayH / 2, zCenterMicro, { parent: group, moduleInfo: modInfo });
+      addCadBox(t, bayH, microD, bayW / 2 - t / 2, bayH / 2, zCenterMicro, { parent: group, moduleInfo: modInfo });
+      // Repisa inferior reforzada 22mm en voladizo + entrepaño divisor + techo
+      addCadBox(bayW - 2 * t, 0.022, microD, 0, 0.011, zCenterMicro, { accent: true, parent: group, explode: [0, -0.06, 0.14], moduleInfo: modInfo });
+      addCadBox(bayW - 2 * t, 0.018, microD, 0, nicheH + 0.009, zCenterMicro, { accent: true, parent: group, moduleInfo: modInfo });
+      addCadBox(bayW - 2 * t, t, bayD, 0, bayH - t / 2, 0, { parent: group, moduleInfo: modInfo });
+      addCadBox(bayW - 2 * t, bayH, 0.01, 0, bayH / 2, -bayD / 2 + 0.005, { parent: group, moduleInfo: modInfo });
+
+      // Silueta 3D de Microondas dentro del nicho
+      const mW = Math.min(bayW - 0.06, 0.54);
+      const mH = Math.min(0.29, nicheH - 0.05);
+      const mY = 0.022 + mH / 2 + 0.006;
+      addCadBox(mW, mH, microD - 0.05, 0, mY, zCenterMicro - 0.01, { parent: group, explode: [0, 0, 0.22], moduleInfo: modInfo });
+      drawOvenFront3D(mW, mH, mY, -bayD / 2 + microD - 0.012, true, group, modInfo, [0, 0, 0.24]);
+
+      if (count === 2) {
+        addCadBox(bayW - 0.006, bayH - 0.006, 0.018, 0, bayH / 2, -bayD / 2 + microD + 0.012, { accent: true, parent: group, explode: [0, 0, 0.36], moduleInfo: modInfo });
+      } else if (topCompH >= 0.14) {
+        addCadBox(bayW - 0.006, topCompH - 0.012, 0.018, 0, nicheH + 0.018 + (topCompH - 0.018) / 2, bayD / 2 + 0.01, { parent: group, explode: [0, 0, 0.32], moduleInfo: modInfo });
+      }
+      addModuleHitBox(bayW, bayH, microD, 0, bayH / 2, zCenterMicro, modInfo, group);
+      registerModule(modInfo);
+      return modInfo;
+    }
+
+    addCadBox(t, bayH, bayD, -bayW / 2 + t / 2, bayH / 2, 0, { accent: isSecondTier, parent: group });
+    addCadBox(t, bayH, bayD, bayW / 2 - t / 2, bayH / 2, 0, { accent: isSecondTier, parent: group });
+    addCadBox(bayW - 2 * t, t, bayD, 0, t / 2, 0, { accent: isSecondTier, parent: group });
+    addCadBox(bayW - 2 * t, t, bayD, 0, bayH - t / 2, 0, { accent: isSecondTier, parent: group });
+    addCadBox(bayW - 2 * t, bayH, 0.01, 0, bayH / 2, -bayD / 2 + 0.005, { parent: group });
 
     const innerW = bayW - 2 * t - 0.006;
     const step = bayH / (count + 1);
@@ -1891,15 +2055,31 @@
   }
 
   function buildKitchenTowerBay(opts) {
-    const { cx, cz, towerW, H, D, zocloH = 0.10, defaultCfg } = opts;
-    const group = new THREE.Group();
-    group.position.set(cx, 0, cz);
-    rootGroup.add(group);
-
-    const bayKey = "cocina_torre";
+    const {
+      cx,
+      cz,
+      rotY = 0,
+      bayKey = "cocina_torre",
+      zone = "Torre Lateral Piso a Techo",
+      towerW,
+      H,
+      D,
+      zocloH = 0.10,
+      defaultCfg
+    } = opts;
     const custom = bayCustomizations[bayKey] || {};
     const type = custom.type || defaultCfg.type || "torre_alacena";
-    const count = Number(custom.count !== undefined ? custom.count : (defaultCfg.count || (type === "torre_hornos" ? 2 : 5)));
+    if (type === "none") return null;
+
+    const defCount = type === "torre_refri" ? 85 : (type === "torre_hornos" ? 1 : 5);
+    const count = Number(custom.count !== undefined ? custom.count : (defaultCfg.count || defCount));
+    const effTowerW = type === "torre_refri" ? Math.max(0.70, Math.min(1.00, ([70, 85, 92, 100].includes(count) ? count : 85) / 100)) : towerW;
+
+    const group = new THREE.Group();
+    group.position.set(cx, 0, cz);
+    group.rotation.y = rotY;
+    rootGroup.add(group);
+
     const door = custom.door !== undefined ? custom.door : (defaultCfg.door || "abatible_gola45");
 
     const t = 0.018;
@@ -1908,57 +2088,80 @@
 
     const modInfo = {
       id: bayKey,
-      zone: "Torre Lateral Piso a Techo",
+      zone: zone,
       title: "",
       desc: "",
       schemaKey: "cocina_torre",
       configurable: true,
       type: type,
       count: count,
+      towerW: effTowerW,
+      towerPos: opts.towerPos || custom.pos || "right_a",
       door: (type === "torre_alacena" || type === "torre_blum") ? door : "none"
     };
 
     if (type === "torre_refri") {
-      modInfo.title = "Nicho Refrigerador + Alacena Alta";
-      modInfo.desc = "Espacio libre ventilado para refrigerador (h = 1.82 m) con alacena superior de 2 hojas simétricas hasta techo.";
-      addCadBox(t, H, D, -towerW / 2 + t / 2, H / 2, 0, { parent: group, moduleInfo: modInfo });
-      addCadBox(t, H, D, towerW / 2 - t / 2, H / 2, 0, { parent: group, moduleInfo: modInfo });
-      addCadBox(towerW, t, D, 0, H - t / 2, 0, { parent: group, moduleInfo: modInfo });
+      const fCm = [70, 85, 92, 100].includes(count) ? count : 85;
+      const fLabel = fCm >= 98 ? "Jumbo French Door 3-4 Ptas" : fCm >= 90 ? "Grande Dúplex / Side-by-Side" : fCm >= 80 ? "Estándar 2 Puertas" : "Compacto 1 Puerta";
+      modInfo.title = `🧊 Nicho Refri ${fLabel} (${fCm} cm) + Alacena Alta`;
+      modInfo.desc = `Nicho ventilado a medida (${fCm} cm ancho × 1.82 m alto libre + holgura térmica superior) con sobrealacena de 2 hojas hasta techo.`;
+      addCadBox(t, H, D, -effTowerW / 2 + t / 2, H / 2, 0, { parent: group, moduleInfo: modInfo });
+      addCadBox(t, H, D, effTowerW / 2 - t / 2, H / 2, 0, { parent: group, moduleInfo: modInfo });
+      addCadBox(effTowerW, t, D, 0, H - t / 2, 0, { parent: group, moduleInfo: modInfo });
       const topCabH = Math.max(0.38, H - 1.84);
-      addCadBox(towerW - 2 * t, topCabH, D, 0, H - topCabH / 2, 0, { accent: true, parent: group, explode: [0.18, 0.1, 0.2], moduleInfo: modInfo });
-      addCadBox(towerW - 0.08, 1.76, D - 0.06, 0, 0.88, -0.01, { glass: true, parent: group, moduleInfo: modInfo });
+      addCadBox(effTowerW - 2 * t, topCabH, D, 0, H - topCabH / 2, 0, { accent: true, parent: group, explode: [0.18, 0.1, 0.2], moduleInfo: modInfo });
+      drawFridgeSilhouette3D(effTowerW - 0.08, 1.74, D - 0.06, fCm, group, modInfo);
     } else if (type === "torre_hornos") {
-      const nGav = Math.max(2, Math.min(3, count));
-      modInfo.title = `Torre de Hornos + ${nGav} Gavetas`;
-      modInfo.desc = `Nichos ventilados para horno (60 cm) y microondas empotrado + ${nGav} gavetas caceroleras inferiores sobre patas niveladoras de ${Math.round(zoclo * 100)} cm c/ tapeta aluminio.`;
-      drawLevelerLegsAndToekick(towerW, zoclo, D, group, modInfo);
-      addCadBox(t, bodyH, D, -towerW / 2 + t / 2, zoclo + bodyH / 2, 0, { parent: group });
-      addCadBox(t, bodyH, D, towerW / 2 - t / 2, zoclo + bodyH / 2, 0, { parent: group });
-      addCadBox(towerW, t, D, 0, H - t / 2, 0, { parent: group });
-      const gH = (0.68 - (nGav + 1) * 0.012) / nGav;
+      const oMode = [1, 2, 3, 4].includes(count) ? count : 1;
+      const oTit = oMode === 2 ? "Horno + Microondas Separados + 2 Gavetas" : oMode === 3 ? "Solo Horno Empotrado + 3 Gavetas" : oMode === 4 ? "Solo Microondas + Cajones + Alacena" : "Horno + Microondas (2 en 1) + 2 Gavetas";
+      modInfo.title = `⚡ Torre ${oTit}`;
+      modInfo.desc = `Columna ventilada piso a techo (${oTit}) sobre patas niveladoras de ${Math.round(zoclo * 100)} cm con tapeta de aluminio.`;
+      drawLevelerLegsAndToekick(effTowerW, zoclo, D, group, modInfo);
+      addCadBox(t, bodyH, D, -effTowerW / 2 + t / 2, zoclo + bodyH / 2, 0, { parent: group });
+      addCadBox(t, bodyH, D, effTowerW / 2 - t / 2, zoclo + bodyH / 2, 0, { parent: group });
+      addCadBox(effTowerW, t, D, 0, H - t / 2, 0, { parent: group });
+
+      const nGav = oMode === 3 ? 3 : 2;
+      const baseDrawerZoneH = oMode === 3 ? 0.78 : 0.66;
+      const gH = (baseDrawerZoneH - (nGav + 1) * 0.012) / nGav;
       for (let g = 0; g < nGav; g++) {
         const gy = zoclo + 0.012 + g * (gH + 0.012) + gH / 2;
-        addCadBox(towerW - 2 * t - 0.01, gH, D - 0.04, 0, gy, 0.015, {
+        addCadBox(effTowerW - 2 * t - 0.01, gH, D - 0.04, 0, gy, 0.015, {
           accent: true,
           parent: group,
           explode: [0.15, 0, 0.22 + g * 0.05],
           moduleInfo: modInfo
         });
       }
-      addCadBox(towerW - 0.08, 0.56, 0.04, 0, zoclo + 1.00, D / 2 - 0.01, { glass: true, accent: true, parent: group, explode: [0.15, 0, 0.20], moduleInfo: modInfo });
-      addCadBox(towerW - 0.08, 0.36, 0.04, 0, zoclo + 1.50, D / 2 - 0.01, { glass: true, accent: true, parent: group, explode: [0.15, 0, 0.20], moduleInfo: modInfo });
-      const topH = Math.max(0.32, H - (zoclo + 1.74));
-      addCadBox(towerW - 2 * t, topH, D, 0, H - topH / 2, 0, { parent: group, explode: [0.15, 0.1, 0.20], moduleInfo: modInfo });
+
+      if (oMode === 1 || oMode === 2) {
+        drawOvenFront3D(effTowerW - 0.08, 0.54, zoclo + 0.98, D / 2 - 0.01, false, group, modInfo);
+        if (oMode === 2) {
+          addCadBox(effTowerW - 2 * t, 0.022, D - 0.04, 0, zoclo + 1.30, 0, { accent: true, parent: group, moduleInfo: modInfo });
+        }
+        const microY = oMode === 2 ? zoclo + 1.54 : zoclo + 1.46;
+        drawOvenFront3D(effTowerW - 0.08, 0.36, microY, D / 2 - 0.01, true, group, modInfo);
+        const topH = Math.max(0.30, H - (microY + 0.22));
+        addCadBox(effTowerW - 2 * t, topH, D, 0, H - topH / 2, 0, { parent: group, explode: [0.15, 0.1, 0.20], moduleInfo: modInfo });
+      } else if (oMode === 3) {
+        drawOvenFront3D(effTowerW - 0.08, 0.58, zoclo + 1.12, D / 2 - 0.01, false, group, modInfo);
+        const topH = Math.max(0.45, H - (zoclo + 1.44));
+        addCadBox(effTowerW - 2 * t, topH, D, 0, H - topH / 2, 0, { parent: group, explode: [0.15, 0.1, 0.20], moduleInfo: modInfo });
+      } else {
+        drawOvenFront3D(effTowerW - 0.08, 0.38, zoclo + 1.10, D / 2 - 0.01, true, group, modInfo);
+        const topH = Math.max(0.55, H - (zoclo + 1.32));
+        addCadBox(effTowerW - 2 * t, topH, D, 0, H - topH / 2, 0, { parent: group, explode: [0.15, 0.1, 0.20], moduleInfo: modInfo });
+      }
     } else if (type === "torre_blum") {
-      modInfo.title = `Torre Blum Space Tower (${count} Gavetas)`;
+      modInfo.title = `🗄️ Torre Blum Space Tower (${count} Gavetas)`;
       modInfo.desc = `Despensa vertical piso a techo con ${count} gavetas interiores extracción total Blum y puertas dobles simétricas · ${getDoorLabel("cocina_torre", door)}.`;
-      drawLevelerLegsAndToekick(towerW, zoclo, D, group, modInfo);
-      addCadBox(t, bodyH, D, -towerW / 2 + t / 2, zoclo + bodyH / 2, 0, { parent: group });
-      addCadBox(t, bodyH, D, towerW / 2 - t / 2, zoclo + bodyH / 2, 0, { parent: group });
-      addCadBox(towerW, t, D, 0, H - t / 2, 0, { parent: group });
+      drawLevelerLegsAndToekick(effTowerW, zoclo, D, group, modInfo);
+      addCadBox(t, bodyH, D, -effTowerW / 2 + t / 2, zoclo + bodyH / 2, 0, { parent: group });
+      addCadBox(t, bodyH, D, effTowerW / 2 - t / 2, zoclo + bodyH / 2, 0, { parent: group });
+      addCadBox(effTowerW, t, D, 0, H - t / 2, 0, { parent: group });
       const step = (bodyH - 0.30) / count;
       for (let g = 0; g < count; g++) {
-        addCadBox(towerW - 0.08, 0.14, D - 0.08, 0, zoclo + 0.14 + g * step, 0.01, {
+        addCadBox(effTowerW - 0.08, 0.14, D - 0.08, 0, zoclo + 0.14 + g * step, 0.01, {
           accent: true,
           parent: group,
           explode: [0.18, 0, 0.28 + g * 0.03],
@@ -1969,32 +2172,55 @@
         const doorGrp = new THREE.Group();
         doorGrp.position.set(0, zoclo, 0);
         group.add(doorGrp);
-        addBayDoorLocal(towerW, bodyH, D, door, doorGrp, modInfo, { explodeZ: 0.45 });
+        addBayDoorLocal(effTowerW, bodyH, D, door, doorGrp, modInfo, { explodeZ: 0.45 });
       }
     } else {
-      modInfo.title = `Torre Alacena (${count} Entrepaños)`;
-      modInfo.desc = `Despensa vertical piso a techo con ${count} entrepaños regulables Sistema 32 y puertas dobles simétricas · ${getDoorLabel("cocina_torre", door)}.`;
-      drawLevelerLegsAndToekick(towerW, zoclo, D, group, modInfo);
-      addCadBox(t, bodyH, D, -towerW / 2 + t / 2, zoclo + bodyH / 2, 0, { parent: group });
-      addCadBox(t, bodyH, D, towerW / 2 - t / 2, zoclo + bodyH / 2, 0, { parent: group });
-      addCadBox(towerW, t, D, 0, H - t / 2, 0, { parent: group });
-      const step = bodyH / (count + 1);
-      for (let s = 1; s <= count; s++) {
-        addCadBox(towerW - 2 * t - 0.01, 0.018, D - 0.05, 0, zoclo + s * step, 0, {
-          parent: group,
-          explode: [0.15, 0, 0.08],
-          moduleInfo: modInfo
+      const isCombinada = count === 2;
+      const isEscobero = count === 1;
+      modInfo.title = isEscobero
+        ? `🧹 Torre Escobero / Limpieza Vertical`
+        : isCombinada
+        ? `📦 Torre Alacena Combinada (2 Gavetas + 3 Entrepaños)`
+        : `📦 Torre Alacena (${count} Entrepaños)`;
+      modInfo.desc = isEscobero
+        ? `Columna vertical para escobas, trapeador y aspiradora + entrepaño superior · ${getDoorLabel("cocina_torre", door)}.`
+        : isCombinada
+        ? `Despensa combinada con 2 gavetas inferiores + 3 entrepaños superiores · ${getDoorLabel("cocina_torre", door)}.`
+        : `Despensa vertical piso a techo con ${count} entrepaños regulables Sistema 32 · ${getDoorLabel("cocina_torre", door)}.`;
+      drawLevelerLegsAndToekick(effTowerW, zoclo, D, group, modInfo);
+      addCadBox(t, bodyH, D, -effTowerW / 2 + t / 2, zoclo + bodyH / 2, 0, { parent: group });
+      addCadBox(t, bodyH, D, effTowerW / 2 - t / 2, zoclo + bodyH / 2, 0, { parent: group });
+      addCadBox(effTowerW, t, D, 0, H - t / 2, 0, { parent: group });
+
+      if (isEscobero) {
+        addCadBox(t, bodyH * 0.72, D - 0.04, -effTowerW * 0.05, zoclo + bodyH * 0.36, 0, { parent: group, moduleInfo: modInfo });
+        addCadBox(effTowerW - 2 * t, 0.018, D - 0.04, 0, zoclo + bodyH * 0.74, 0, { parent: group, moduleInfo: modInfo });
+      } else if (isCombinada) {
+        [0.18, 0.42].forEach((gyRel, idx) => {
+          addCadBox(effTowerW - 0.06, 0.18, D - 0.05, 0, zoclo + gyRel, 0.01, { accent: true, parent: group, explode: [0.15, 0, 0.24 + idx * 0.05], moduleInfo: modInfo });
         });
+        [0.54, 0.70, 0.86].forEach((rel) => {
+          addCadBox(effTowerW - 2 * t - 0.01, 0.018, D - 0.05, 0, zoclo + bodyH * rel, 0, { parent: group, explode: [0.15, 0, 0.08], moduleInfo: modInfo });
+        });
+      } else {
+        const step = bodyH / (count + 1);
+        for (let s = 1; s <= count; s++) {
+          addCadBox(effTowerW - 2 * t - 0.01, 0.018, D - 0.05, 0, zoclo + s * step, 0, {
+            parent: group,
+            explode: [0.15, 0, 0.08],
+            moduleInfo: modInfo
+          });
+        }
       }
       if (door !== "none") {
         const doorGrp = new THREE.Group();
         doorGrp.position.set(0, zoclo, 0);
         group.add(doorGrp);
-        addBayDoorLocal(towerW, bodyH, D, door, doorGrp, modInfo, { explodeZ: 0.45 });
+        addBayDoorLocal(effTowerW, bodyH, D, door, doorGrp, modInfo, { explodeZ: 0.45 });
       }
     }
 
-    addModuleHitBox(towerW, H, D, 0, H / 2, 0, modInfo, group);
+    addModuleHitBox(effTowerW, H, D, 0, H / 2, 0, modInfo, group);
     registerModule(modInfo);
     return modInfo;
   }
@@ -2003,15 +2229,114 @@
   // 3. COCINA INTEGRAL (91CM MELAMINA + SOBREALACENA 32->42CM + UNICIDAD TARJA/PARRILLA)
   // -------------------------------------------------------------
   function buildCocinaCAD(p) {
-    const totalW = Math.min(Math.max(Number(p.muroA_L || p.largo || 3.6), 2.0), 6.2);
+    const totalW = Math.min(Math.max(Number(p.muroA_L || p.largo || 3.6), 2.0), 8.5);
     const H = Number(p.alto || 2.4);
     const sub = p.subtipo || "COCINA_L_PENINSULA";
     const extras = p.extras || [];
 
     const towerW = 0.72;
-    const bajosL = Math.max(1.4, totalW - towerW - 0.02);
-    const nMod = Math.max(2, Math.min(6, Math.round(bajosL / 0.75)));
-    const modW = bajosL / nMod;
+    const hasIsland = sub === "COCINA_ISLA" || extras.includes("isla_central");
+    const isCocinaU = p.muroC_activo !== undefined ? Boolean(p.muroC_activo) : (sub === "COCINA_U");
+    const hasWingB = isCocinaU ? (p.muroB_activo !== undefined ? Boolean(p.muroB_activo) : true) : false;
+    const hasPeninsula = !isCocinaU && (p.muroB_activo !== undefined ? Boolean(p.muroB_activo) : (sub === "COCINA_L_PENINSULA"));
+
+    const getTowerCfgWidth = (cfg, defT) => {
+      const t = (cfg && cfg.type) || defT || "torre_alacena";
+      if (t === "none") return 0;
+      if (t === "torre_refri") {
+        const cm = Number((cfg && cfg.count) || 85);
+        return Math.max(0.70, Math.min(1.00, ([70, 85, 92, 100].includes(cm) ? cm : 85) / 100));
+      }
+      return towerW;
+    };
+
+    const rightTowerCustom = bayCustomizations["cocina_torre"] || {};
+    const leftTowerCustom = bayCustomizations["cocina_torre_izq"] || {};
+    let defRightTowerType = "torre_alacena";
+    if (extras.includes("alacena_torre_blum")) defRightTowerType = "torre_blum";
+    else if (extras.includes("torre_hornos")) defRightTowerType = "torre_hornos";
+    else if (sub === "COCINA_LINEAL") defRightTowerType = "torre_refri";
+
+    const effRightTowerType = rightTowerCustom.type || defRightTowerType;
+    const hasRightTower = effRightTowerType !== "none";
+    const defaultLeftTowerType = (extras.includes("torre_hornos") && extras.includes("alacena_torre_blum")) ? "torre_refri" : "none";
+    const effLeftTowerType = leftTowerCustom.type || defaultLeftTowerType;
+    const hasLeftTower = effLeftTowerType !== "none";
+
+    const resolveTowerPos = (requested, fallbackPos) => {
+      const pos = requested || fallbackPos;
+      if (pos === "standalone") return "standalone";
+      if (pos === "end_b" && !(hasPeninsula || (isCocinaU && hasWingB))) return "left_a";
+      if (pos === "end_c" && !isCocinaU) return "right_a";
+      return pos;
+    };
+    const leftTowerPos = resolveTowerPos(
+      leftTowerCustom.pos || p.leftTowerPos,
+      (hasPeninsula || (isCocinaU && hasWingB)) ? "end_b" : "left_a"
+    );
+    const rightTowerPos = resolveTowerPos(
+      rightTowerCustom.pos || p.rightTowerPos,
+      isCocinaU ? "end_c" : "right_a"
+    );
+
+    const activeTowerQueue = [];
+    if (hasRightTower) {
+      activeTowerQueue.push({
+        bayKey: "cocina_torre",
+        pos: rightTowerPos,
+        effType: effRightTowerType,
+        cfg: rightTowerCustom,
+        customZone: null
+      });
+    }
+    if (hasLeftTower) {
+      activeTowerQueue.push({
+        bayKey: "cocina_torre_izq",
+        pos: leftTowerPos,
+        effType: effLeftTowerType,
+        cfg: leftTowerCustom,
+        customZone: null
+      });
+    }
+    const apartTowerCustom = bayCustomizations["cocina_alacena_aparte"] || {};
+    if (extras.includes("alacena_aparte") || p.alacenaAparte || (apartTowerCustom.type && apartTowerCustom.type !== "none")) {
+      const apartType = (apartTowerCustom.type && apartTowerCustom.type !== "none") ? apartTowerCustom.type : "torre_alacena";
+      activeTowerQueue.push({
+        bayKey: "cocina_alacena_aparte",
+        pos: apartTowerCustom.pos || "standalone",
+        effType: apartType,
+        cfg: apartTowerCustom,
+        customZone: "Área Aparte · Alacena Independiente"
+      });
+    }
+    // Cualquier torre adicional agregada libremente en cualquier lado (cocina_torre_extra_*)
+    Object.keys(bayCustomizations || {}).filter((k) => k.startsWith("cocina_torre_extra_")).sort().forEach((ek) => {
+      const ec = bayCustomizations[ek];
+      if (ec && ec.type && ec.type !== "none") {
+        activeTowerQueue.push({
+          bayKey: ek,
+          pos: resolveTowerPos(ec.pos, "right_a"),
+          effType: ec.type,
+          cfg: ec,
+          customZone: null
+        });
+      }
+    });
+
+    let leftReserveMuroAW = 0;
+    let rightReserveW = 0;
+    activeTowerQueue.forEach((tq) => {
+      const wT = getTowerCfgWidth(tq.cfg, tq.effType);
+      if (tq.pos === "left_a") leftReserveMuroAW += wT + 0.02;
+      if (tq.pos === "right_a") rightReserveW += wT + 0.02;
+    });
+
+    const bajosL = Math.max(1.4, totalW - rightReserveW - leftReserveMuroAW);
+
+    const hasSpiceRack = extras.includes("especiero_20cm");
+    const spiceW = hasSpiceRack ? 0.22 : 0;
+    const nMod = Math.max(2, Math.min(11, Math.round((bajosL - spiceW) / 0.75)));
+    const modW = (bajosL - spiceW) / nMod;
     const zBack = -0.95;
     const D_base = 0.60;
 
@@ -2025,20 +2350,18 @@
     const baseH = 0.81;
     const upperY = 1.52;
     const totalUpperH = Math.max(0.58, H - upperY);
-    const useDoubleUpper = totalUpperH > 0.80 || extras.includes("sobrealacena_42cm");
+    const upperMode = String(p.upperMode || "auto");
+    const useDoubleUpper = upperMode !== "none" && upperMode !== "1tier" && (totalUpperH > 0.80 || extras.includes("sobrealacena_42cm"));
     const hUpper1 = useDoubleUpper ? Math.min(0.64, Math.max(0.48, totalUpperH * 0.62)) : totalUpperH;
     const hUpper2 = useDoubleUpper ? Math.max(0.24, totalUpperH - hUpper1) : 0;
     const yUpper2 = upperY + hUpper1;
 
     const startX = -totalW / 2;
-    const bajosCenterX = startX + bajosL / 2;
+    const bajosStartX = startX + leftReserveMuroAW;
+    const bajosCenterX = bajosStartX + bajosL / 2;
 
-    const hasIsland = sub === "COCINA_ISLA" || extras.includes("isla_central");
-    const hasPeninsula = (p.muroB_activo !== undefined ? Boolean(p.muroB_activo) : (sub === "COCINA_L_PENINSULA")) && !extras.includes("isla_central");
-    const isCocinaU = (p.muroC_activo !== undefined ? Boolean(p.muroC_activo) : (sub === "COCINA_U")) && !hasIsland;
-
-    const leftCornerSlot = (hasPeninsula || isCocinaU) ? 0 : -1;
-    const rightCornerSlot = (isCocinaU && nMod >= 3) ? nMod - 1 : -1;
+    const leftCornerSlot = (hasPeninsula || (isCocinaU && hasWingB)) ? 0 : -1;
+    const rightCornerSlot = (isCocinaU && nMod >= 2) ? nMod - 1 : -1;
 
     const hasLavavajillas = extras.includes("lavavajillas");
     const freeMainSlots = [];
@@ -2058,11 +2381,13 @@
       const nPenMod = Math.max(2, Math.round(penL / 0.75));
       for (let pm = 0; pm < nPenMod; pm++) eligibleBaseIds.push(`cocina_peninsula_${pm}`);
     } else if (isCocinaU) {
-      const leftWingL = Math.max(1.2, Math.min(Number(p.muroB_L || 2.1), 3.5));
+      if (hasWingB) {
+        const leftWingL = Math.max(1.2, Math.min(Number(p.muroB_L || 2.1), 3.5));
+        const nL = Math.max(2, Math.round(leftWingL / 0.75));
+        for (let wm = 0; wm < nL; wm++) eligibleBaseIds.push(`cocina_u_izq_${wm}`);
+      }
       const rightWingL = Math.max(1.2, Math.min(Number(p.muroC_L || 2.1), 3.5));
-      const nL = Math.max(2, Math.round(leftWingL / 0.75));
       const nR = Math.max(2, Math.round(rightWingL / 0.75));
-      for (let wm = 0; wm < nL; wm++) eligibleBaseIds.push(`cocina_u_izq_${wm}`);
       for (let wm = 0; wm < nR; wm++) eligibleBaseIds.push(`cocina_u_der_${wm}`);
     }
 
@@ -2073,8 +2398,85 @@
       kitchenSinkBayId = eligibleBaseIds.find((id) => id !== kitchenCookBayId) || eligibleBaseIds[0] || "cocina_bajo_1";
     }
 
+    let cookMainIdx = -1;
+    if (kitchenCookBayId.startsWith("cocina_bajo_")) {
+      cookMainIdx = Number(kitchenCookBayId.replace("cocina_bajo_", ""));
+    }
+    const spiceAfterSlot = cookMainIdx >= 0 ? cookMainIdx : (freeMainSlots[0] !== undefined ? freeMainSlots[0] : 0);
+    const muroASlots = [];
+    let cursorX = bajosStartX;
     for (let i = 0; i < nMod; i++) {
-      const mx = startX + modW / 2 + i * modW;
+      muroASlots.push({ kind: "main", idx: i, w: modW, cx: cursorX + modW / 2 });
+      cursorX += modW;
+      if (hasSpiceRack && i === spiceAfterSlot) {
+        muroASlots.push({ kind: "spice", idx: i, w: spiceW, cx: cursorX + spiceW / 2 });
+        cursorX += spiceW;
+      }
+    }
+
+    const sinkAdjLeftCornerMuroA = kitchenSinkBayId === "cocina_bajo_1";
+    const sinkAdjLeftCornerMuroB = kitchenSinkBayId === "cocina_peninsula_0" || kitchenSinkBayId === "cocina_u_izq_0";
+    const sinkAdjRightCornerMuroA = rightCornerSlot > 0 && kitchenSinkBayId === `cocina_bajo_${rightCornerSlot - 1}`;
+    const sinkAdjRightCornerMuroB = kitchenSinkBayId === "cocina_u_der_0";
+
+    muroASlots.forEach((slot) => {
+      const mx = slot.cx;
+      const slotW = slot.w;
+      if (slot.kind === "spice") {
+        const legGroupSp = new THREE.Group();
+        legGroupSp.position.set(mx, 0, zBack);
+        rootGroup.add(legGroupSp);
+        drawLevelerLegsAndToekick(slotW, zoclo, D_base, legGroupSp, null);
+        addCadBox(slotW + 0.004, 0.04, D_base + 0.04, mx, zoclo + baseH + 0.02, zBack + 0.02, {
+          accent: true,
+          explode: [0, 0.22, 0]
+        });
+        buildKitchenBaseBay({
+          cx: mx,
+          cyBase: zoclo,
+          cz: zBack,
+          rotY: 0,
+          bayW: slotW - 0.004,
+          bayH: baseH,
+          bayD: D_base,
+          zocloH: zoclo,
+          bayKey: "cocina_especiero",
+          zone: "Muro A · Módulo Estrecho (Especiero 22 cm)",
+          defaultCfg: { type: "especiero", count: 3, door: "none" },
+          extraNote: " Extraíble angosto junto a zona de cocción."
+        });
+        if (upperMode !== "none") {
+          buildKitchenUpperBay({
+            cx: mx,
+            cyBase: upperY,
+            cz: zUpper1,
+            bayW: slotW - 0.004,
+            bayH: hUpper1,
+            bayD: D_upper1,
+            bayKey: "cocina_alacena_especiero",
+            zone: "1° Piso Alacena Estrecha (22 cm)",
+            isSecondTier: false,
+            defaultCfg: { type: "entrepanos_alacena", count: 2, door: "abatible" }
+          });
+          if (useDoubleUpper && hUpper2 >= 0.20) {
+            buildKitchenUpperBay({
+              cx: mx,
+              cyBase: yUpper2,
+              cz: zUpper2,
+              bayW: slotW - 0.004,
+              bayH: hUpper2,
+              bayD: D_upper2,
+              bayKey: "cocina_sobrealacena_especiero",
+              zone: "2° Piso Sobrealacena (22 cm)",
+              isSecondTier: true,
+              defaultCfg: { type: "entrepanos_alacena", count: 1, door: "abatible" }
+            });
+          }
+        }
+        return;
+      }
+
+      const i = slot.idx;
       const bayKey = `cocina_bajo_${i}`;
       const custom = bayCustomizations[bayKey] || {};
       const isCookHere = bayKey === kitchenCookBayId;
@@ -2085,9 +2487,9 @@
         const legGroup = new THREE.Group();
         legGroup.position.set(mx, 0, zBack);
         rootGroup.add(legGroup);
-        drawLevelerLegsAndToekick(modW, zoclo, D_base, legGroup, null);
+        drawLevelerLegsAndToekick(slotW, zoclo, D_base, legGroup, null);
 
-        addCadBox(modW + 0.004, 0.04, D_base + 0.04, mx, zoclo + baseH + 0.02, zBack + 0.02, {
+        addCadBox(slotW + 0.004, 0.04, D_base + 0.04, mx, zoclo + baseH + 0.02, zBack + 0.02, {
           accent: true,
           explode: [0, 0.22, 0]
         });
@@ -2099,12 +2501,15 @@
           cx: mx,
           cyBase: zoclo,
           cz: zBack,
-          bayW: modW - 0.006,
+          bayW: slotW - 0.006,
           bayH: baseH,
           bayD: D_base,
           bayKey: isL ? "cocina_esquinero_izq" : "cocina_esquinero_der",
           zone: `Esquina ${isL ? "Izquierda" : "Derecha"} (Colindancia ${isCocinaU ? "U" : "L"})`,
-          defaultType: extras.includes("esquinero_lemans") ? "esquinero_lemans" : "esquinero_entrepanos"
+          defaultType: extras.includes("esquinero_lemans") ? "esquinero_lemans" : "esquinero_entrepanos",
+          isLeftCorner: isL,
+          sinkAdjacentMuroA: isL ? sinkAdjLeftCornerMuroA : sinkAdjRightCornerMuroA,
+          sinkAdjacentMuroB: isL ? sinkAdjLeftCornerMuroB : sinkAdjRightCornerMuroB
         });
       } else if (i === lavSlot) {
         const lavInfo = {
@@ -2121,9 +2526,9 @@
         const gLav = new THREE.Group();
         gLav.position.set(mx, zoclo, zBack);
         rootGroup.add(gLav);
-        addCadBox(modW - 0.008, baseH, D_base, 0, baseH / 2, 0, { accent: true, parent: gLav, explode: [0, 0, 0.22], moduleInfo: lavInfo });
-        addCadBox(modW * 0.68, 0.028, 0.028, 0, baseH - 0.06, D_base / 2 + 0.02, { accent: true, parent: gLav, explode: [0, 0, 0.28], moduleInfo: lavInfo });
-        addModuleHitBox(modW, baseH, D_base, 0, baseH / 2, 0, lavInfo, gLav);
+        addCadBox(slotW - 0.008, baseH, D_base, 0, baseH / 2, 0, { accent: true, parent: gLav, explode: [0, 0, 0.22], moduleInfo: lavInfo });
+        addCadBox(slotW * 0.68, 0.028, 0.028, 0, baseH - 0.06, D_base / 2 + 0.02, { accent: true, parent: gLav, explode: [0, 0, 0.28], moduleInfo: lavInfo });
+        addModuleHitBox(slotW, baseH, D_base, 0, baseH / 2, 0, lavInfo, gLav);
         registerModule(lavInfo);
       } else {
         const defaultCfg = isCookHere
@@ -2139,7 +2544,7 @@
           cyBase: zoclo,
           cz: zBack,
           rotY: 0,
-          bayW: modW - 0.006,
+          bayW: slotW - 0.006,
           bayH: baseH,
           bayD: D_base,
           zocloH: zoclo,
@@ -2150,7 +2555,8 @@
         });
       }
 
-      if (isCookHere) {
+      const skipUpperHere = upperMode === "none" || (upperMode === "no_sink" && isSinkHere);
+      if (isCookHere && upperMode !== "none") {
         const campInfo = {
           id: "cocina_campana",
           zone: `Muro A · Superior ${i + 1} (Sobre Cocción)`,
@@ -2166,16 +2572,15 @@
         gCamp.position.set(mx, upperY, zBack);
         rootGroup.add(gCamp);
         const campDuctH = useDoubleUpper ? Math.max(0.28, hUpper1 - 0.14) : Math.max(0.38, totalUpperH - 0.16);
-        addCadBox(Math.min(0.84, modW - 0.04), 0.12, 0.48, 0, 0.10, -0.04, { accent: true, parent: gCamp, explode: [0, 0.14, 0], moduleInfo: campInfo });
-        addCadBox(0.28, campDuctH, 0.28, 0, 0.16 + campDuctH / 2, -0.14, { accent: true, parent: gCamp, moduleInfo: campInfo });
-        addModuleHitBox(modW, hUpper1, 0.48, 0, hUpper1 / 2, -0.04, campInfo, gCamp);
+        drawRangeHood3D(Math.min(0.84, slotW - 0.04), campDuctH, gCamp, campInfo);
+        addModuleHitBox(slotW, hUpper1, 0.48, 0, hUpper1 / 2, -0.04, campInfo, gCamp);
         registerModule(campInfo);
-      } else {
+      } else if (!skipUpperHere) {
         buildKitchenUpperBay({
           cx: mx,
           cyBase: upperY,
           cz: zUpper1,
-          bayW: modW - 0.006,
+          bayW: slotW - 0.006,
           bayH: hUpper1,
           bayD: D_upper1,
           bayKey: `cocina_alacena_${i}`,
@@ -2189,12 +2594,12 @@
         });
       }
 
-      if (useDoubleUpper && hUpper2 >= 0.20) {
+      if (!skipUpperHere && useDoubleUpper && hUpper2 >= 0.20) {
         buildKitchenUpperBay({
           cx: mx,
           cyBase: yUpper2,
           cz: zUpper2,
-          bayW: modW - 0.006,
+          bayW: slotW - 0.006,
           bayH: hUpper2,
           bayD: D_upper2,
           bayKey: `cocina_sobrealacena_${i}`,
@@ -2207,29 +2612,274 @@
           }
         });
       }
-    }
-
-    const towerX = startX + bajosL + 0.02 + towerW / 2;
-    let defaultTowerType = "torre_alacena";
-    if (extras.includes("alacena_torre_blum")) defaultTowerType = "torre_blum";
-    else if (extras.includes("torre_hornos")) defaultTowerType = "torre_hornos";
-    else if (sub === "COCINA_LINEAL") defaultTowerType = "torre_refri";
-
-    buildKitchenTowerBay({
-      cx: towerX,
-      cz: zBack,
-      towerW: towerW,
-      H: H,
-      D: D_base + 0.02,
-      zocloH: zoclo,
-      defaultCfg: { type: defaultTowerType, count: defaultTowerType === "torre_hornos" ? 2 : 5, door: "abatible_gola45" }
     });
 
+    const wingLenB = Math.max(1.2, Math.min(Number(p.muroB_L || 2.1), 3.6));
+    const wingLenC = Math.max(1.2, Math.min(Number(p.muroC_L || 2.1), 3.6));
+    const leftWingX = bajosStartX + D_base / 2;
+    const rightWingX = bajosStartX + bajosL - D_base / 2;
+    const wingZStartAll = zBack + D_base / 2;
+
+    // Backsplash / Salpicadero en los 3 muros activos cubriendo también los encuentros de esquina
+    const bsMode = p.backsplashMode || (extras.includes("backsplash_piedra") ? "full" : ((extras.includes("cubierta_cuarzo") || extras.includes("cubierta_granito")) ? "zoclo" : "none"));
+    if (bsMode !== "none") {
+      const yCounterTopA = zoclo + baseH + 0.04;
+      const bsH = bsMode === "full" ? Math.max(0.42, upperY - yCounterTopA) : 0.10;
+      const splashInfo = {
+        id: "cocina_backsplash",
+        zone: "Muros Activos · Revestimiento Vertical",
+        title: bsMode === "full" ? "🪨 Backsplash Completo en Muros (58 cm)" : "🪨 Zoclo Sanitario en Piedra (10 cm)",
+        desc: bsMode === "full"
+          ? `Placa vertical continua en muros activos cubriendo esquinas (${Math.round(bsH * 100)} cm alto entre cubierta y alacenas · sellado anti-grasa y humedad).`
+          : `Zoclo sanitario de 10 cm en muros activos contra salpicaduras y sellado antimoho.`,
+        schemaKey: "fixed",
+        configurable: false,
+        type: bsMode,
+        count: Math.round(bsH * 100),
+        door: "none"
+      };
+      const addSplashSegment = (lenW, segX, segZ, segRotY) => {
+        const gBs = new THREE.Group();
+        gBs.position.set(segX, yCounterTopA, segZ);
+        gBs.rotation.y = segRotY;
+        rootGroup.add(gBs);
+        addCadBox(lenW, bsH, 0.022, 0, bsH / 2, 0, { glass: bsMode === "full", accent: true, parent: gBs, moduleInfo: splashInfo });
+        addCadBox(lenW, 0.014, 0.026, 0, bsH - 0.007, 0.002, { accent: true, parent: gBs, moduleInfo: splashInfo });
+        addModuleHitBox(lenW, bsH, 0.04, 0, bsH / 2, 0, splashInfo, gBs);
+      };
+      addSplashSegment(bajosL, bajosCenterX, zWallBack + 0.015, 0);
+      if (hasPeninsula || (isCocinaU && hasWingB)) {
+        const fullWingB = wingLenB + D_base;
+        addSplashSegment(fullWingB, leftWingX - D_base / 2 + 0.015, zWallBack + fullWingB / 2, Math.PI / 2);
+      }
+      if (isCocinaU) {
+        const fullWingC = wingLenC + D_base;
+        addSplashSegment(fullWingC, rightWingX + D_base / 2 - 0.015, zWallBack + fullWingC / 2, -Math.PI / 2);
+      }
+      registerModule(splashInfo);
+    }
+
+    let leftAXCursor = startX;
+    let rightAXCursor = startX + totalW;
+    let endBZCursor = wingZStartAll + wingLenB + 0.01;
+    let endCZCursor = wingZStartAll + wingLenC + 0.01;
+    let standaloneXCursor = startX + totalW + 1.05;
+    function placeKitchenTowerAt(posKey, bayKey, effType, customCfg, customZone) {
+      if (!effType || effType === "none") return;
+      const tw = getTowerCfgWidth(customCfg, effType);
+      const defCnt = effType === "torre_refri" ? 85 : (effType === "torre_hornos" ? 1 : 5);
+      let cxT = 0, czT = zBack, rotT = 0, zoneT = customZone || "Torre";
+      if (posKey === "left_a") {
+        cxT = leftAXCursor + tw / 2;
+        leftAXCursor += tw + 0.02;
+        zoneT = customZone || "Torre en Extremo Izq. Muro A";
+      } else if (posKey === "right_a") {
+        cxT = rightAXCursor - tw / 2;
+        rightAXCursor -= tw + 0.02;
+        zoneT = customZone || "Torre en Extremo Der. Muro A";
+      } else if (posKey === "end_b") {
+        cxT = leftWingX;
+        czT = endBZCursor + tw / 2;
+        endBZCursor += tw + 0.02;
+        rotT = Math.PI / 2;
+        zoneT = customZone || "Torre en Remate Muro B";
+      } else if (posKey === "end_c") {
+        cxT = rightWingX;
+        czT = endCZCursor + tw / 2;
+        endCZCursor += tw + 0.02;
+        rotT = -Math.PI / 2;
+        zoneT = customZone || "Torre en Remate Muro C";
+      } else if (posKey === "standalone") {
+        cxT = standaloneXCursor + tw / 2;
+        czT = zBack;
+        standaloneXCursor += tw + 0.04;
+        zoneT = customZone || "Área Aparte · Muro Independiente";
+        addCadBox(tw + 0.24, 0.016, D_base + 0.28, cxT, 0.008, czT, { glass: true, accent: true });
+      }
+      buildKitchenTowerBay({
+        cx: cxT,
+        cz: czT,
+        rotY: rotT,
+        bayKey: bayKey,
+        zone: zoneT,
+        towerW: tw,
+        towerPos: posKey,
+        H: H,
+        D: D_base + 0.02,
+        zocloH: zoclo,
+        defaultCfg: { type: effType, count: defCnt, door: "abatible_gola45" }
+      });
+    }
+
+    activeTowerQueue.forEach((tq) => {
+      placeKitchenTowerAt(tq.pos, tq.bayKey, tq.effType, tq.cfg, tq.customZone);
+    });
+
+    const upperWallsMode = String(p.upperWalls || (extras.includes("alacenas_3muros") ? "all" : "muro_a"));
+    function buildSideWallUppers(sideKey, sideX, rotY, wingL, nSideMod, wingZStart, basePrefix, wallTitle) {
+      if (upperMode === "none") return;
+      const wantSide = upperWallsMode === "all" || extras.includes("alacenas_3muros") || (upperWallsMode === "ab" && sideKey === "b");
+      if (!wantSide) return;
+
+      const upperCornerD = useDoubleUpper ? D_upper2 : D_upper1;
+      const zUpperStart = zWallBack + upperCornerD;
+      const totalSpan = Math.max(0.8, (wingZStart + wingL) - zUpperStart);
+      const uModL = totalSpan / nSideMod;
+      const xWallEdge = sideKey === "b" ? (sideX - D_base / 2) : (sideX + D_base / 2);
+      const xUpper1 = sideKey === "b" ? (xWallEdge + D_upper1 / 2) : (xWallEdge - D_upper1 / 2);
+      const xUpper2 = sideKey === "b" ? (xWallEdge + D_upper2 / 2) : (xWallEdge - D_upper2 / 2);
+
+      for (let wm = 0; wm < nSideMod; wm++) {
+        const umz = zUpperStart + uModL * (wm + 0.5);
+        const bKey = `${basePrefix}_${wm}`;
+        const isCookHere = bKey === kitchenCookBayId;
+        const isSinkHere = bKey === kitchenSinkBayId;
+        const skipUpperHere = upperMode === "no_sink" && isSinkHere;
+
+        if (isCookHere) {
+          const campInfo = {
+            id: `cocina_campana_${sideKey}`,
+            zone: `${wallTitle} · Superior ${wm + 1} (Sobre Cocción)`,
+            title: `🌀 Campana Extractora (${wallTitle})`,
+            desc: "Campana extractora/purificadora de acero inox sobre la parrilla.",
+            schemaKey: "fixed",
+            configurable: false,
+            type: "campana",
+            count: 1,
+            door: "none"
+          };
+          const gCamp = new THREE.Group();
+          gCamp.position.set(sideX, upperY, umz);
+          gCamp.rotation.y = rotY;
+          rootGroup.add(gCamp);
+          const campDuctH = useDoubleUpper ? Math.max(0.28, hUpper1 - 0.14) : Math.max(0.38, totalUpperH - 0.16);
+          drawRangeHood3D(Math.min(0.84, uModL - 0.04), campDuctH, gCamp, campInfo);
+          addModuleHitBox(uModL, hUpper1, 0.48, 0, hUpper1 / 2, -0.04, campInfo, gCamp);
+          registerModule(campInfo);
+        } else if (!skipUpperHere) {
+          buildKitchenUpperBay({
+            cx: xUpper1,
+            cyBase: upperY,
+            cz: umz,
+            rotY: rotY,
+            bayW: uModL - 0.008,
+            bayH: hUpper1,
+            bayD: D_upper1,
+            bayKey: `cocina_alacena_${sideKey}_${wm}`,
+            zone: `${wallTitle} · 1° Piso Alacena ${wm + 1}`,
+            isSecondTier: false,
+            defaultCfg: {
+              type: "entrepanos_alacena",
+              count: 2,
+              door: p.gama === "boutique_spgg" ? "aventos" : "abatible"
+            }
+          });
+        }
+
+        if (!skipUpperHere && useDoubleUpper && hUpper2 >= 0.20) {
+          buildKitchenUpperBay({
+            cx: xUpper2,
+            cyBase: yUpper2,
+            cz: umz,
+            rotY: rotY,
+            bayW: uModL - 0.008,
+            bayH: hUpper2,
+            bayD: D_upper2,
+            bayKey: `cocina_sobrealacena_${sideKey}_${wm}`,
+            zone: `${wallTitle} · 2° Piso Sobrealacena ${wm + 1}`,
+            isSecondTier: true,
+            defaultCfg: { type: "entrepanos_alacena", count: 1, door: "abatible" }
+          });
+        }
+      }
+    }
+
+    if (hasPeninsula) {
+      const penL = wingLenB;
+      const penZStart = zBack + D_base / 2;
+      const penX = leftWingX;
+      const nPenMod = Math.max(2, Math.round(penL / 0.75));
+      const penModL = penL / nPenMod;
+      addCadBox(D_base + 0.16, 0.04, penL + 0.04, penX + 0.06, zoclo + baseH + 0.02, penZStart + penL / 2, { accent: true, explode: [-0.15, 0.2, 0.15] });
+      addCadBox(D_base - 0.04, zoclo, penL, penX, zoclo / 2, penZStart + penL / 2, { accent: true });
+      for (let pm = 0; pm < nPenMod; pm++) {
+        const pmz = penZStart + penModL * (pm + 0.5);
+        const bKey = `cocina_peninsula_${pm}`;
+        const isCookHere = bKey === kitchenCookBayId;
+        const isSinkHere = bKey === kitchenSinkBayId;
+        buildKitchenBaseBay({
+          cx: penX,
+          cyBase: zoclo,
+          cz: pmz,
+          rotY: Math.PI / 2,
+          bayW: penModL - 0.008,
+          bayH: baseH,
+          bayD: D_base,
+          zocloH: zoclo,
+          bayKey: bKey,
+          zone: `Muro B · Escuadra Módulo ${pm + 1}${isCookHere ? " (Zona Cocción)" : isSinkHere ? " (Zona Tarja)" : ""}`,
+          defaultCfg: isCookHere
+            ? { type: "parrilla_cajones", count: 75, door: "none" }
+            : isSinkHere
+            ? { type: "tarja_puertas_botes", count: 2, door: "abatible_gola45" }
+            : pm === 0
+            ? { type: "entrepanos_cocina", count: 2, door: "abatible_gola45" }
+            : { type: "cajones_cocina", count: 3, door: "none" }
+        });
+      }
+      buildSideWallUppers("b", penX, Math.PI / 2, penL, nPenMod, penZStart, "cocina_peninsula", "Muro B · Escuadra");
+    } else if (isCocinaU) {
+      const leftWingL = wingLenB;
+      const rightWingL = wingLenC;
+      const wingZStart = wingZStartAll;
+      const leftX = leftWingX;
+      const rightX = rightWingX;
+      const wingsU = [];
+      if (hasWingB) {
+        wingsU.push({ sideKey: "b", x: leftX, rotY: Math.PI / 2, prefix: "cocina_u_izq", label: "Muro B · Ala Izq.", wingL: leftWingL });
+      }
+      wingsU.push({ sideKey: "c", x: rightX, rotY: -Math.PI / 2, prefix: "cocina_u_der", label: "Muro C · Cierre U", wingL: rightWingL });
+      wingsU.forEach((side) => {
+        const wL = side.wingL;
+        const nSideMod = Math.max(2, Math.round(wL / 0.75));
+        const sModL = wL / nSideMod;
+        addCadBox(D_base + 0.04, 0.04, wL + 0.04, side.x, zoclo + baseH + 0.02, wingZStart + wL / 2, { accent: true, explode: [0, 0.2, 0.12] });
+        addCadBox(D_base - 0.04, zoclo, wL, side.x, zoclo / 2, wingZStart + wL / 2, { accent: true });
+        for (let wm = 0; wm < nSideMod; wm++) {
+          const wmz = wingZStart + sModL * (wm + 0.5);
+          const bKey = `${side.prefix}_${wm}`;
+          const isCookHere = bKey === kitchenCookBayId;
+          const isSinkHere = bKey === kitchenSinkBayId;
+          buildKitchenBaseBay({
+            cx: side.x,
+            cyBase: zoclo,
+            cz: wmz,
+            rotY: side.rotY,
+            bayW: sModL - 0.008,
+            bayH: baseH,
+            bayD: D_base,
+            zocloH: zoclo,
+            bayKey: bKey,
+            zone: `${side.label} · Módulo ${wm + 1}${isCookHere ? " (Zona Cocción)" : isSinkHere ? " (Zona Tarja)" : ""}`,
+            defaultCfg: isCookHere
+              ? { type: "parrilla_cajones", count: 75, door: "none" }
+              : isSinkHere
+              ? { type: "tarja_puertas_botes", count: 2, door: "abatible_gola45" }
+              : wm === 0
+              ? { type: "entrepanos_cocina", count: 2, door: "abatible_gola45" }
+              : { type: "cajones_cocina", count: 3, door: "none" }
+          });
+        }
+        buildSideWallUppers(side.sideKey, side.x, side.rotY, wL, nSideMod, wingZStart, side.prefix, side.label);
+      });
+    }
+
     if (hasIsland) {
-      const islandW = Math.min(2.2, Math.max(1.5, bajosL * 0.68));
+      const innerSpan = isCocinaU ? Math.max(1.2, (rightWingX - leftWingX) - D_base - 1.30) : bajosL * 0.66;
+      const islandW = Math.min(2.2, Math.max(1.2, innerSpan));
       const islandD = 0.88;
-      const islandX = bajosCenterX;
-      const islandZ = 0.68;
+      const islandX = isCocinaU ? (leftWingX + rightWingX) / 2 : (hasPeninsula ? bajosCenterX + 0.22 : bajosCenterX);
+      const islandZ = (isCocinaU || hasPeninsula) ? 0.92 : 0.68;
       const nIslaMod = 2;
       const iModW = islandW / nIslaMod;
 
@@ -2273,80 +2923,6 @@
         const sx = islandX - islandW / 2 + 0.045 + s * 0.09;
         addCadBox(0.024, baseH + zoclo - 0.04, 0.016, sx, (baseH + zoclo) / 2, islandZ + islandD / 2 - 0.06, { accent: true });
       }
-    } else if (hasPeninsula) {
-      const penL = Math.max(1.2, Math.min(Number(p.muroB_L || 2.1), 3.5));
-      const penZStart = zBack + D_base / 2;
-      const penX = startX + D_base / 2;
-      const nPenMod = Math.max(2, Math.round(penL / 0.75));
-      const penModL = penL / nPenMod;
-      addCadBox(D_base + 0.16, 0.04, penL + 0.04, penX + 0.06, zoclo + baseH + 0.02, penZStart + penL / 2, { accent: true, explode: [-0.15, 0.2, 0.15] });
-      addCadBox(D_base - 0.04, zoclo, penL, penX, zoclo / 2, penZStart + penL / 2, { accent: true });
-      for (let pm = 0; pm < nPenMod; pm++) {
-        const pmz = penZStart + penModL * (pm + 0.5);
-        const bKey = `cocina_peninsula_${pm}`;
-        const isCookHere = bKey === kitchenCookBayId;
-        const isSinkHere = bKey === kitchenSinkBayId;
-        buildKitchenBaseBay({
-          cx: penX,
-          cyBase: zoclo,
-          cz: pmz,
-          rotY: Math.PI / 2,
-          bayW: penModL - 0.008,
-          bayH: baseH,
-          bayD: D_base,
-          zocloH: zoclo,
-          bayKey: bKey,
-          zone: `Muro B · Escuadra Módulo ${pm + 1}${isCookHere ? " (Zona Cocción)" : isSinkHere ? " (Zona Tarja)" : ""}`,
-          defaultCfg: isCookHere
-            ? { type: "parrilla_cajones", count: 75, door: "none" }
-            : isSinkHere
-            ? { type: "tarja_puertas_botes", count: 2, door: "abatible_gola45" }
-            : pm === 0
-            ? { type: "entrepanos_cocina", count: 2, door: "abatible_gola45" }
-            : { type: "cajones_cocina", count: 3, door: "none" }
-        });
-      }
-    } else if (isCocinaU) {
-      const leftWingL = Math.max(1.2, Math.min(Number(p.muroB_L || 2.1), 3.5));
-      const rightWingL = Math.max(1.2, Math.min(Number(p.muroC_L || 2.1), 3.5));
-      const wingZStart = zBack + D_base / 2;
-      const leftX = startX + D_base / 2;
-      const rightX = startX + bajosL - D_base / 2;
-      [
-        { x: leftX, rotY: Math.PI / 2, prefix: "cocina_u_izq", label: "Muro B · Ala Izq.", wingL: leftWingL },
-        { x: rightX, rotY: -Math.PI / 2, prefix: "cocina_u_der", label: "Muro C · Ala Der.", wingL: rightWingL }
-      ].forEach((side) => {
-        const wL = side.wingL;
-        const nSideMod = Math.max(2, Math.round(wL / 0.75));
-        const sModL = wL / nSideMod;
-        addCadBox(D_base + 0.04, 0.04, wL + 0.04, side.x, zoclo + baseH + 0.02, wingZStart + wL / 2, { accent: true });
-        addCadBox(D_base - 0.04, zoclo, wL, side.x, zoclo / 2, wingZStart + wL / 2, { accent: true });
-        for (let wm = 0; wm < nSideMod; wm++) {
-          const wmz = wingZStart + sModL * (wm + 0.5);
-          const bKey = `${side.prefix}_${wm}`;
-          const isCookHere = bKey === kitchenCookBayId;
-          const isSinkHere = bKey === kitchenSinkBayId;
-          buildKitchenBaseBay({
-            cx: side.x,
-            cyBase: zoclo,
-            cz: wmz,
-            rotY: side.rotY,
-            bayW: sModL - 0.008,
-            bayH: baseH,
-            bayD: D_base,
-            zocloH: zoclo,
-            bayKey: bKey,
-            zone: `${side.label} · Módulo ${wm + 1}${isCookHere ? " (Zona Cocción)" : isSinkHere ? " (Zona Tarja)" : ""}`,
-            defaultCfg: isCookHere
-              ? { type: "parrilla_cajones", count: 75, door: "none" }
-              : isSinkHere
-              ? { type: "tarja_puertas_botes", count: 2, door: "abatible_gola45" }
-              : wm === 0
-              ? { type: "entrepanos_cocina", count: 2, door: "abatible_gola45" }
-              : { type: "cajones_cocina", count: 3, door: "none" }
-          });
-        }
-      });
     }
   }
 
@@ -2930,49 +3506,91 @@
       const sobreH = hasDoubleUpper2D ? alacenaTotalH * 0.36 : 0;
       const alacena1H = alacenaTotalH - sobreH;
 
-      const towerPx = wPx * (0.72 / Math.max(2.0, Number(p.largo || 3.6)));
-      const runPx = wPx - towerPx;
+      const tLeftMod = currentModulesCatalog.find((m) => m.id === "cocina_torre_izq");
+      const tMod = currentModulesCatalog.find((m) => m.id === "cocina_torre");
+      const baseSpan2D = Math.max(2.0, Number(p.largo || 3.6));
+      const leftTowerPx = tLeftMod ? wPx * ((tLeftMod.towerW || 0.72) / baseSpan2D) : 0;
+      const rightTowerPx = tMod ? wPx * ((tMod.towerW || 0.72) / baseSpan2D) : 0;
+      const runPx = Math.max(80, wPx - leftTowerPx - rightTowerPx);
+      const runStartX = x0 + leftTowerPx;
 
       const baseMods = currentModulesCatalog.filter((m) =>
-        m.id.startsWith("cocina_bajo_") || m.id.startsWith("cocina_esquinero_") || m.id === "cocina_lavavajillas"
+        m.id.startsWith("cocina_bajo_") || m.id.startsWith("cocina_esquinero_") || m.id === "cocina_lavavajillas" || m.id === "cocina_especiero"
       );
-      const nB = Math.max(2, baseMods.length);
-      const mPx = runPx / nB;
-      const mCm = Math.round(((Lcm - 72) / nB));
+      const hasSpice2D = baseMods.some((m) => m.id === "cocina_especiero");
+      const spicePx = hasSpice2D ? Math.max(26, wPx * (0.22 / Math.max(2.0, Number(p.largo || 3.6)))) : 0;
+      const nStd = Math.max(1, baseMods.filter((m) => m.id !== "cocina_especiero").length);
+      const stdPx = Math.max(20, (runPx - spicePx) / nStd);
+      const totalBaseCm = Math.max(80, Lcm - (tLeftMod ? 72 : 0) - (tMod ? 72 : 0) - (hasSpice2D ? 22 : 0));
+      const stdCm = Math.round(totalBaseCm / nStd);
 
-      for (let i = 0; i < nB; i++) {
-        const bx = x0 + i * mPx;
+      let bxCursor = runStartX;
+      for (let i = 0; i < baseMods.length; i++) {
         const bMod = baseMods[i];
-        const uMod = currentModulesCatalog.find((m) => m.id === `cocina_alacena_${i}`) || (bMod && bMod.id === kitchenCookBayId ? currentModulesCatalog.find((m) => m.id === "cocina_campana") : null);
-        const sMod = currentModulesCatalog.find((m) => m.id === `cocina_sobrealacena_${i}`);
+        const isSpiceMod = bMod.id === "cocina_especiero";
+        const mPx = isSpiceMod ? spicePx : stdPx;
+        const mCm = isSpiceMod ? 22 : stdCm;
+        const bx = bxCursor;
+        bxCursor += mPx;
+
+        const bayNum = bMod.id.startsWith("cocina_bajo_") ? bMod.id.replace("cocina_bajo_", "") : (bMod.id === "cocina_esquinero_izq" ? "0" : (bMod.id === "cocina_esquinero_der" ? String(nStd - 1) : ""));
+        const uMod = isSpiceMod
+          ? currentModulesCatalog.find((m) => m.id === "cocina_alacena_especiero")
+          : (currentModulesCatalog.find((m) => m.id === `cocina_alacena_${bayNum}`) || (bMod && bMod.id === kitchenCookBayId ? currentModulesCatalog.find((m) => m.id === "cocina_campana") : null));
+        const sMod = isSpiceMod
+          ? currentModulesCatalog.find((m) => m.id === "cocina_sobrealacena_especiero")
+          : currentModulesCatalog.find((m) => m.id === `cocina_sobrealacena_${bayNum}`);
+
+        const upperMode2D = String(p.upperMode || "auto");
+        const skipUpper2D = upperMode2D === "none" || (upperMode2D === "no_sink" && bMod && isSinkType(bMod.type));
 
         // 2° Piso Sobrealacena (42 cm fondo · +10 cm voladizo)
-        if (hasDoubleUpper2D && sMod) {
+        if (!skipUpper2D && hasDoubleUpper2D && sMod) {
           inner += `<rect x="${bx}" y="${y0}" width="${mPx}" height="${sobreH - 2}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
-          inner += `<text x="${bx + mPx / 2}" y="${y0 + sobreH * 0.58}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.2" font-weight="700" text-anchor="middle">2° PISO · 42CM FONDO</text>`;
+          if (!isSpiceMod) {
+            const lbl2P = mPx < 74 ? "2° PISO" : "2° PISO · 42CM FONDO";
+            inner += `<text x="${bx + mPx / 2}" y="${y0 + sobreH * 0.58}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7" font-weight="700" text-anchor="middle">${lbl2P}</text>`;
+          }
         }
 
-        // 1° Piso Alacena (32 cm fondo) o Campana
+        // 1° Piso Alacena (32 cm fondo) o Campana / Ventana Despejada
         const yU1 = y0 + sobreH;
-        if (bMod && bMod.id === kitchenCookBayId) {
+        if (upperMode2D === "none") {
+          // Solo muebles bajos: sin alacenas superiores
+        } else if (upperMode2D === "no_sink" && bMod && isSinkType(bMod.type)) {
+          inner += `<rect x="${bx + 4}" y="${yU1 + 4}" width="${mPx - 8}" height="${alacena1H - 8}" fill="none" stroke="${pal.svgMuted}" stroke-width="1" stroke-dasharray="4,3"/>`;
+          inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.52}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7" text-anchor="middle">VENTANA</text>`;
+        } else if (bMod && bMod.id === kitchenCookBayId) {
           inner += `<rect x="${bx + mPx * 0.32}" y="${yU1}" width="${mPx * 0.36}" height="${alacena1H * 0.72}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.4"/>`;
           inner += `<rect x="${bx + 4}" y="${yU1 + alacena1H * 0.72}" width="${mPx - 8}" height="${alacena1H * 0.22}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.6"/>`;
           inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.88}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">CAMPANA</text>`;
         } else {
-          inner += `<rect x="${bx}" y="${yU1}" width="${mPx}" height="${alacena1H}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="1.5"/>`;
-          inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.45}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">1° PISO · 32CM</text>`;
-          if (uMod) {
-            inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.70}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">${uMod.count} ENT${uMod.door === "cristal" ? " VIT" : ""}</text>`;
+          inner += `<rect x="${bx}" y="${yU1}" width="${mPx}" height="${alacena1H}" fill="${pal.svgFill}" stroke="${(uMod && uMod.type === "microondas_aereo") ? pal.svgAccent : pal.svgStroke}" stroke-width="1.5"/>`;
+          if (!isSpiceMod) {
+            if (uMod && uMod.type === "microondas_aereo") {
+              inner += `<rect x="${bx + 4}" y="${yU1 + alacena1H * 0.36}" width="${mPx - 8}" height="${alacena1H * 0.56}" fill="none" stroke="${pal.svgAccent}" stroke-width="1.3"/>`;
+              inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.68}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7.2" font-weight="700" text-anchor="middle">⚡ MICRO 38CM</text>`;
+            } else {
+              inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.45}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">1° PISO · 32CM</text>`;
+              if (uMod) {
+                inner += `<text x="${bx + mPx / 2}" y="${yU1 + alacena1H * 0.70}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">${uMod.count} ENT${uMod.door === "cristal" ? " VIT" : ""}</text>`;
+              }
+            }
           }
         }
 
         // Bajo (81 cm casco + 10/12 cm patas = 91/93 cm)
         const by = y0 + alacenaTotalH + huecoH;
-        inner += `<rect x="${bx}" y="${by}" width="${mPx}" height="${bajosH}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="1.5"/>`;
+        inner += `<rect x="${bx}" y="${by}" width="${mPx}" height="${bajosH}" fill="${pal.svgFill}" stroke="${isSpiceMod ? pal.svgAccent : pal.svgStroke}" stroke-width="1.5"/>`;
         if (bMod) {
-          if (bMod.id.startsWith("cocina_esquinero_")) {
-            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.45}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">ESQUINERO</text>`;
-            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.65}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">${bMod.type === "esquinero_lemans" ? "EXTRAÍBLE" : "ENTREPAÑOS"}</text>`;
+          if (isSpiceMod) {
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.46}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="7" font-weight="700" text-anchor="middle">🧂</text>`;
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.68}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="6.5" text-anchor="middle">ESP</text>`;
+          } else if (bMod.id.startsWith("cocina_esquinero_")) {
+            const sideArrow = bMod.openSide === "muro_b" ? "⇄ ABRE ESCUADRA" : "⇄ ABRE FRENTE";
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.38}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">ESQUINERO</text>`;
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.56}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.2" text-anchor="middle">${bMod.type === "esquinero_lemans" ? "EXTRAÍBLE" : "ENTREPAÑOS"}</text>`;
+            inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.74}" fill="${bMod.sinkCollision ? "#dc2626" : "#16a34a"}" font-family="JetBrains Mono" font-size="6.8" font-weight="700" text-anchor="middle">${sideArrow}</text>`;
           } else if (isSinkType(bMod.type)) {
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.45}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">🚰 BAJO TARJA</text>`;
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.65}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="7.5" text-anchor="middle">2 PUERTAS RH</text>`;
@@ -2998,20 +3616,37 @@
             inner += `<text x="${bx + mPx / 2}" y="${by + bajosH * 0.54}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="8" text-anchor="middle">${bMod.count} ENT (2 PTAS)</text>`;
           }
         }
-        inner += `<text x="${bx + mPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">${mCm} cm</text>`;
+        inner += `<text x="${bx + mPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="${isSpiceMod ? "7.5" : "9"}" text-anchor="middle">${mCm} cm</text>`;
       }
 
-      inner += `<rect x="${x0 - 3}" y="${y0 + alacenaTotalH + huecoH - 7}" width="${runPx + 4}" height="7" fill="${pal.svgAccent}"/>`;
-      inner += `<rect x="${x0}" y="${y0 + hPx - zPx}" width="${runPx}" height="${zPx}" fill="none" stroke="${pal.svgMuted}" stroke-width="1.1"/>`;
+      if (extras.includes("backsplash_piedra") || p.backsplashMode === "full") {
+        inner += `<rect x="${runStartX}" y="${y0 + alacenaTotalH}" width="${runPx}" height="${huecoH - 7}" fill="${pal.svgAccent}" fill-opacity="0.14" stroke="${pal.svgAccent}" stroke-width="1" stroke-dasharray="5,3"/>`;
+        inner += `<text x="${runStartX + runPx / 2}" y="${y0 + alacenaTotalH + huecoH * 0.55}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">🪨 BACKSPLASH PIEDRA 58 CM</text>`;
+      }
+      inner += `<rect x="${runStartX - 3}" y="${y0 + alacenaTotalH + huecoH - 7}" width="${runPx + 4}" height="7" fill="${pal.svgAccent}"/>`;
+      inner += `<rect x="${runStartX}" y="${y0 + hPx - zPx}" width="${runPx}" height="${zPx}" fill="none" stroke="${pal.svgMuted}" stroke-width="1.1"/>`;
 
-      const tx = x0 + runPx + 2;
-      const tMod = currentModulesCatalog.find((m) => m.id === "cocina_torre");
-      inner += `<rect x="${tx}" y="${y0}" width="${towerPx - 2}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
-      const tLbl = tMod
-        ? tMod.type === "torre_hornos" ? "HORNOS" : tMod.type === "torre_blum" ? "BLUM TOWER" : tMod.type === "torre_refri" ? "NICHO REFRI" : `TORRE ${tMod.count}E`
-        : "TORRE";
-      inner += `<text x="${tx + towerPx / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">${tLbl}</text>`;
-      inner += `<text x="${tx + towerPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">72 cm</text>`;
+      if (tLeftMod) {
+        const leftCm = Math.round((tLeftMod.towerW || 0.72) * 100);
+        inner += `<rect x="${x0}" y="${y0}" width="${leftTowerPx - 2}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
+        const tLeftLbl = tLeftMod.type === "torre_hornos" ? "HORNOS" : tLeftMod.type === "torre_blum" ? "BLUM TOWER" : tLeftMod.type === "torre_refri" ? "NICHO REFRI" : `PANTRY`;
+        inner += `<text x="${x0 + leftTowerPx / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.2" font-weight="700" text-anchor="middle">${tLeftLbl}</text>`;
+        inner += `<text x="${x0 + leftTowerPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">${leftCm} cm</text>`;
+      }
+      if (tMod) {
+        const rightCm = Math.round((tMod.towerW || 0.72) * 100);
+        const tx = runStartX + runPx + 2;
+        inner += `<rect x="${tx}" y="${y0}" width="${rightTowerPx - 2}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgAccent}" stroke-width="1.8"/>`;
+        const tLbl = tMod.type === "torre_hornos" ? "HORNOS" : tMod.type === "torre_blum" ? "BLUM TOWER" : tMod.type === "torre_refri" ? "NICHO REFRI" : `PANTRY`;
+        inner += `<text x="${tx + rightTowerPx / 2}" y="${y0 + hPx * 0.48}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="8.2" font-weight="700" text-anchor="middle">${tLbl}</text>`;
+        inner += `<text x="${tx + rightTowerPx / 2}" y="${y0 + hPx + 22}" fill="${pal.svgMuted}" font-family="JetBrains Mono" font-size="9" text-anchor="middle">${rightCm} cm</text>`;
+      }
+      if (p.muroB_activo || p.muroC_activo) {
+        const wingNote = `${p.muroB_activo ? "ESC. MURO B: " + Math.round(Number(p.muroB_L || 2.4) * 100) + " cm" : ""}${p.muroB_activo && p.muroC_activo ? "  +  " : ""}${p.muroC_activo ? "CIERRE U (MURO C): " + Math.round(Number(p.muroC_L || 2.4) * 100) + " cm" : ""}`;
+        const hasSideUppers = (p.upperWalls === "all" || p.upperWalls === "ab" || extras.includes("alacenas_3muros")) && String(p.upperMode || "auto") !== "none";
+        const microSideTxt = currentModulesCatalog.some(m => (m.id.startsWith("cocina_alacena_b_") || m.id.startsWith("cocina_alacena_c_")) && m.type === "microondas_aereo") ? " · ⚡ MICRO AÉREO" : "";
+        inner += `<text x="${x0 + wPx / 2}" y="${y0 + hPx + 40}" fill="${pal.svgAccent}" font-family="JetBrains Mono" font-size="9.5" font-weight="700" text-anchor="middle">${wingNote} (${hasSideUppers ? "CON ALACENAS FLOTANTES" + microSideTxt : "SOLO BAJOS EN RETORNO"})</text>`;
+      }
     } else if (p.categoria === "TV_ROOM") {
       inner += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${hPx}" fill="${pal.svgFill}" stroke="${pal.svgStroke}" stroke-width="1.8"/>`;
       const nLines = Math.max(10, Math.round(wPx / 18));
@@ -3344,10 +3979,37 @@
     let curType = saved.type || info.type || schema.types[0].id;
     let curCount = Number(saved.count !== undefined ? saved.count : (info.count || 3));
     let curDoor = saved.door !== undefined ? saved.door : (info.door || "none");
+    let curTowerPos = saved.pos || (info.id === "cocina_alacena_aparte" ? "standalone" : (info.id === "cocina_torre_izq" ? ((stateRef && (stateRef.muroB_activo || stateRef.muroC_activo)) ? "end_b" : "left_a") : ((stateRef && stateRef.muroC_activo) ? "end_c" : "right_a")));
+
+    const isTowerMod = info.schemaKey === "cocina_torre";
+    const isSingularKitchen = info.schemaKey === "cocina_bajo" && info.id !== "cocina_especiero";
 
     const typeOptsHtml = schema.types
       .map((t) => `<option value="${t.id}"${t.id === curType ? " selected" : ""}>${t.label}</option>`)
       .join("");
+
+    const towerPosFieldHtml = (isTowerMod && info.id !== "cocina_alacena_aparte") ? `
+      <div class="pop-field">
+        <label for="popSelectTowerPos">📍 Ubicación en la Cocina:</label>
+        <select id="popSelectTowerPos">
+          <option value="left_a"${curTowerPos === "left_a" ? " selected" : ""}>Extremo Izquierdo (Muro A)</option>
+          <option value="right_a"${curTowerPos === "right_a" ? " selected" : ""}>Extremo Derecho (Muro A)</option>
+          ${(stateRef && (stateRef.muroB_activo || stateRef.muroC_activo)) ? `<option value="end_b"${curTowerPos === "end_b" ? " selected" : ""}>Remate de Escuadra (Muro B)</option>` : ""}
+          ${(stateRef && stateRef.muroC_activo) ? `<option value="end_c"${curTowerPos === "end_c" ? " selected" : ""}>Remate de Cierre U (Muro C)</option>` : ""}
+          <option value="standalone"${curTowerPos === "standalone" ? " selected" : ""}>🏠 Área Aparte (Muro Separado)</option>
+        </select>
+      </div>
+      <button type="button" class="pop-btn-sec pop-btn-return" id="btnPopRestoreSingular">↩️ Volver a Muebles Singulares (Quitar Torre)</button>
+    ` : "";
+
+    const singularToTowerBarHtml = isSingularKitchen ? `
+      <div class="pop-switch-bar">
+        <span style="width:100%;font-size:10.5px;font-weight:700;color:#475569;">⇄ Cambiar este espacio a Torre Piso-Techo:</span>
+        <button type="button" class="pop-btn-sec" data-conv-tower="torre_alacena">📦 Torre Alacena</button>
+        <button type="button" class="pop-btn-sec" data-conv-tower="torre_hornos">⚡ Torre Hornos</button>
+        <button type="button" class="pop-btn-sec" data-conv-tower="torre_refri">🧊 Nicho Refri</button>
+      </div>
+    ` : "";
 
     popover.innerHTML = `
       <div class="pop-head">
@@ -3370,6 +4032,8 @@
         <label for="popSelectDoor">Puertas del Módulo:</label>
         <select id="popSelectDoor"></select>
       </div>
+      ${towerPosFieldHtml}
+      ${singularToTowerBarHtml}
       <button type="button" class="pop-apply-btn" id="btnPopDone">✓ Listo (Cambios aplicados en vivo)</button>
     `;
 
@@ -3420,11 +4084,13 @@
           door: curDoor
         });
       } else {
-        bayCustomizations[info.id] = {
+        const nextObj = {
           type: curType,
           count: curCount,
           door: curDoor
         };
+        if (isTowerMod) nextObj.pos = curTowerPos;
+        bayCustomizations[info.id] = Object.assign({}, bayCustomizations[info.id] || {}, nextObj);
       }
       if (stateRef) rebuild3D(stateRef);
       const refreshed = currentModulesCatalog.find((m) => m.id === info.id);
@@ -3447,6 +4113,39 @@
     selDoor.addEventListener("change", () => {
       curDoor = selDoor.value;
       applyLive();
+    });
+
+    const selTowerPos = document.getElementById("popSelectTowerPos");
+    if (selTowerPos) {
+      selTowerPos.addEventListener("change", () => {
+        curTowerPos = selTowerPos.value;
+        applyLive();
+      });
+    }
+    const btnRestoreSing = document.getElementById("btnPopRestoreSingular");
+    if (btnRestoreSing) {
+      btnRestoreSing.addEventListener("click", () => {
+        if (window.CAD_ENGINE && window.CAD_ENGINE.removeKitchenTower) {
+          window.CAD_ENGINE.removeKitchenTower(info.id);
+        }
+        closeModulePopover();
+      });
+    }
+    popover.querySelectorAll("[data-conv-tower]").forEach((btnConv) => {
+      btnConv.addEventListener("click", () => {
+        const tType = btnConv.getAttribute("data-conv-tower");
+        const targetPos = info.id.startsWith("cocina_u_der") ? "end_c" : (info.id.startsWith("cocina_peninsula") || info.id.startsWith("cocina_u_izq")) ? "end_b" : (info.id === "cocina_bajo_0" ? "left_a" : "right_a");
+        const slotId = targetPos === "left_a" || targetPos === "end_b" ? "cocina_torre_izq" : "cocina_torre";
+        bayCustomizations[slotId] = {
+          type: tType,
+          count: tType === "torre_refri" ? 85 : (tType === "torre_hornos" ? 1 : 5),
+          door: "abatible_gola45",
+          pos: targetPos
+        };
+        if (stateRef) rebuild3D(stateRef);
+        const newMod = currentModulesCatalog.find((m) => m.id === slotId);
+        if (newMod) openModulePopover(relX, relY, newMod);
+      });
     });
 
     document.getElementById("btnPopClose").addEventListener("click", closeModulePopover);
@@ -3539,6 +4238,9 @@
     getActiveModules: function () {
       return currentModulesCatalog;
     },
+    getSceneGroup: function () {
+      return rootGroup;
+    },
     getModuleSchemas: function () {
       return MODULE_SCHEMAS;
     },
@@ -3587,6 +4289,40 @@
     },
     getKitchenFixtures: function () {
       return { cookBayId: kitchenCookBayId, sinkBayId: kitchenSinkBayId };
+    },
+    addKitchenTower: function (pos, type, count, door) {
+      const targetPos = pos || "right_a";
+      const tType = type || "torre_alacena";
+      const defCount = count !== undefined ? Number(count) : (tType === "torre_refri" ? 85 : (tType === "torre_hornos" ? 1 : 5));
+      const tDoor = door || ((tType === "torre_alacena" || tType === "torre_blum") ? "abatible_gola45" : "none");
+      let chosenKey = null;
+      const activeIds = new Set(currentModulesCatalog.map((m) => m.id));
+      if (!activeIds.has("cocina_torre")) chosenKey = "cocina_torre";
+      else if (!activeIds.has("cocina_torre_izq")) chosenKey = "cocina_torre_izq";
+      else {
+        let idx = 1;
+        while (activeIds.has(`cocina_torre_extra_${idx}`) || (bayCustomizations[`cocina_torre_extra_${idx}`] && bayCustomizations[`cocina_torre_extra_${idx}`].type !== "none")) {
+          idx++;
+        }
+        chosenKey = `cocina_torre_extra_${idx}`;
+      }
+      bayCustomizations[chosenKey] = { type: tType, count: defCount, door: tDoor, pos: targetPos };
+      if (stateRef) rebuild3D(stateRef);
+      return chosenKey;
+    },
+    removeKitchenTower: function (id) {
+      if (!id) return;
+      if (id.startsWith("cocina_torre_extra_")) {
+        delete bayCustomizations[id];
+      } else {
+        const curMod = currentModulesCatalog.find((m) => m.id === id);
+        const curSave = bayCustomizations[id] || {};
+        bayCustomizations[id] = Object.assign({}, curSave, {
+          prevTower: curMod ? { type: curMod.type, count: curMod.count, door: curMod.door, pos: curSave.pos } : curSave.prevTower,
+          type: "none"
+        });
+      }
+      if (stateRef) rebuild3D(stateRef);
     }
   };
 })();
