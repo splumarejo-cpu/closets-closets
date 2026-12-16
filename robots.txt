@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /scratch/
 Disallow: /browser_evidence/
+Disallow: /taller-export.html
 
 Sitemap: https://closets-closets.com/sitemap.xml

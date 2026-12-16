@@ -17,115 +17,174 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.googletagmanager.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://www.facebook.com https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' data: blob: https://accounts.google.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.facebook.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <link rel="canonical" href="https://closets-closets.com/">
+  <!-- Pega aquí tu etiqueta google-site-verification de Google Search Console cuando des de alta el dominio -->
     <!-- Marcado Estructurado SEO Local Schema.org -->
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "HomeAndConstructionBusiness",
-  "name": "Closets-Closets Design & More",
-  "image": "https://closets-closets.com/assets/og-closets.jpg",
-  "url": "https://closets-closets.com",
-  "telephone": "+528134575939",
-  "priceRange": "$ - $$",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Monterrey",
-    "addressRegion": "Nuevo León",
-    "addressCountry": "MX"
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 25.6866,
-    "longitude": -100.3161
-  },
-  "openingHoursSpecification": {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday"
-    ],
-    "opens": "08:30",
-    "closes": "19:00"
-  },
-  "areaServed": [
+  "@graph": [
     {
-      "@type": "City",
-      "name": "San Pedro Garza García"
-    },
-    {
-      "@type": "City",
-      "name": "Monterrey"
-    },
-    {
-      "@type": "City",
-      "name": "Santa Catarina"
-    },
-    {
-      "@type": "Place",
-      "name": "Cumbres"
-    },
-    {
-      "@type": "Place",
-      "name": "Carretera Nacional"
-    },
-    {
-      "@type": "Place",
-      "name": "Valle Oriente"
-    }
-  ],
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "Catálogo de Carpintería Residencial & Sistema 32",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Clósets Residenciales a Medida",
-          "description": "Fabricación con Sistema 32 en melamina de 16mm/18mm y herrajes de cierre suave."
-        }
+      "@type": "HomeAndConstructionBusiness",
+      "@id": "https://closets-closets.com/#business",
+      "name": "Closets-Closets Design & More",
+      "image": "https://closets-closets.com/assets/og-closets.jpg",
+      "url": "https://closets-closets.com",
+      "telephone": "+528134575939",
+      "priceRange": "$$ - $$$",
+      "sameAs": [
+        "https://www.facebook.com/profile.php?id=61573131999253"
+      ],
+      "knowsAbout": [
+        "Cocinas Integrales Sistema 32",
+        "Clósets a la Medida",
+        "Vestidores Walk-in e Islas Joyeras",
+        "Muebles de Baño Hidrófugos RH",
+        "Lambrines Acanalados Fluted y Centros de TV",
+        "Cubiertas de Cuarzo y Granito"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Calle Julio A. Roca 9417, Col. Fomerrey 87",
+        "addressLocality": "Monterrey",
+        "addressRegion": "Nuevo León",
+        "addressCountry": "MX"
       },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Vestidores Walk-in Closet Boutique",
-          "description": "Vestidores en escuadra, U e islas joyeras con cristal templado y cancelería."
-        }
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 25.6866,
+        "longitude": -100.3161
       },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Cocinas Integrales de Alta Gama",
-          "description": "Cocinas con frentes fluted, cubiertas de cuarzo, torres de hornos y herrajes Blum."
-        }
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "opens": "08:30",
+        "closes": "19:00"
       },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Muros TV, Lambrines & Centros de Entretenimiento",
-          "description": "Paneles alistonados de nogal, consolas flotantes y cavas residenciales."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Proyectos Ejecutivos y Planos de Fabricación Sistema 32",
-          "description": "Ingeniería de despiece milimétrico, barrenado 37/32mm y optimización de tableros."
-        }
+      "areaServed": [
+        { "@type": "City", "name": "San Pedro Garza García" },
+        { "@type": "City", "name": "Monterrey" },
+        { "@type": "City", "name": "Santa Catarina" },
+        { "@type": "Place", "name": "Cumbres" },
+        { "@type": "Place", "name": "Carretera Nacional" },
+        { "@type": "Place", "name": "Valle Oriente" }
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Catálogo de Carpintería Residencial & Sistema 32",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Clósets Residenciales a Medida",
+              "url": "https://closets-closets.com/closets-vestidores-monterrey.html",
+              "description": "Fabricación con Sistema 32 en melamina de 16mm/18mm y herrajes de cierre suave."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Vestidores Walk-in Closet Boutique",
+              "url": "https://closets-closets.com/closets-vestidores-monterrey.html",
+              "description": "Vestidores en escuadra, U e islas joyeras con cristal templado y cancelería."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Cocinas Integrales de Alta Gama",
+              "url": "https://closets-closets.com/cocinas-integrales-monterrey.html",
+              "description": "Cocinas con frentes Gola 45°, cubiertas de cuarzo/granito, torres de hornos y herrajes Blum."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Muros TV, Lambrines & Centros de Entretenimiento",
+              "url": "https://closets-closets.com/lambrines-muebles-tv-monterrey.html",
+              "description": "Paneles alistonados de nogal, consolas flotantes y cavas residenciales."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Muebles de Baño y Vanities Hidrófugos RH",
+              "url": "https://closets-closets.com/muebles-bano-vanities-monterrey.html",
+              "description": "Vanities resistentes al vapor en sustrato hidrófugo RH con cubierta de piedra y espejo LED."
+            }
+          }
+        ]
       }
-    ]
-  }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://closets-closets.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuánto cuesta una cocina integral o un clóset a la medida en Monterrey?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "En Línea Taller MTY, un clóset estándar de ~1.80 x 2.40 m inicia desde $16,000 MXN, un vestidor Walk-in desde $25,000 MXN, una cocina lineal desde $35,000 MXN y vanities RH o muebles de TV desde $6,000 MXN. Puedes calcular tu rango exacto con tus medidas en nuestro Estudio CAD 3D gratuito."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué diferencia hay entre la Línea Taller MTY y la Línea Boutique San Pedro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "La Línea Taller MTY usa melamina 16mm Arauco/Masisa con canto PVC sellado y herrajes telescópicos de cierre suave (entrega de 12 a 18 días hábiles). La Línea Boutique San Pedro emplea tableros importados Egger Feelwood o Alvic Luxe/Zenit con canto termofusionado PUR 2.0mm y herrajes austriacos Blum (21 a 28 días hábiles)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué cubiertas de piedra instalan en cocinas y por qué no usan mármol?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Instalamos únicamente Cuarzo de Ingeniería o Granito Natural llave en mano (incluye placa, plantillado en sitio, cortes y faldón 45°), con opción de backsplash completo de 58 cm o zócalo sanitario de 10 cm. Jamás recomendamos mármol en cocina porque es poroso y se mancha o quema con limón, grasa o vino."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué material utilizan en muebles de baño para que no se hinchen con la humedad?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Todos nuestros vanities y muebles bajo lavabo se fabrican obligatoriamente en tablero hidrófugo RH resistente al vapor, con resaque en U para el céspol y tapacanto sellado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo funciona el Estudio CAD 3D gratuito y la lámina conceptual?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Entras a configurador.html desde tu celular o PC, ajustas medidas en centímetros de muros A, B y C, eliges acabados o electrodomésticos, ves el estimado al instante y descargas gratis tu Lámina Conceptual PNG con vista 3D más alzado frontal 2D acotado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué cobertura tienen y cómo manejan pagos y garantía?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cubrimos Monterrey, San Pedro Garza García, Cumbres, Apodaca, Santa Catarina, Guadalupe, San Nicolás, Escobedo, García y Carretera Nacional. Trabajamos con 60% de anticipo al arrancar fabricación y 40% finiquito contra entrega instalada, con 12 meses de garantía escrita."
+          }
+        }
+      ]
+    }
+  ]
 }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261123_v21">
+  <link rel="stylesheet" href="styles.css?v=20261215_v37">
 </head>
 <body>
 
@@ -263,7 +322,10 @@
             <p>Puertas abatibles o corredizas, maleteros a techo, cajoneras cierre suave, zapateras extraíbles, islas joyero y puertas con espejo 4mm.</p>
             <div class="spec-card-footer">
               <span>Desde $16,000 MXN</span>
-              <a class="btn btn-outline btn-sm" href="configurador.html?cat=CLOSET">Trazar plano →</a>
+              <div class="spec-card-actions">
+                <a class="btn btn-outline btn-sm" href="configurador.html?cat=CLOSET">Trazar plano →</a>
+                <a class="spec-guide-link" href="closets-vestidores-monterrey.html">Guía y precios →</a>
+              </div>
             </div>
           </div>
         </article>
@@ -278,7 +340,10 @@
             <p>Módulos bajos, torres de hornos, alacenas hasta techo, esquineros extraíbles y cubiertas en granito o cuarzo con bajada en cascada.</p>
             <div class="spec-card-footer">
               <span>Desde $35,000 MXN</span>
-              <a class="btn btn-outline btn-sm" href="configurador.html?cat=COCINA">Trazar plano →</a>
+              <div class="spec-card-actions">
+                <a class="btn btn-outline btn-sm" href="configurador.html?cat=COCINA">Trazar plano →</a>
+                <a class="spec-guide-link" href="cocinas-integrales-monterrey.html">Guía Cocinas MTY →</a>
+              </div>
             </div>
           </div>
         </article>
@@ -293,7 +358,10 @@
             <p>Distribución perimetral en escuadra 'L' o 'U', doble tubo continuo sin choque de cajones, zapateras e isla central con cristal.</p>
             <div class="spec-card-footer">
               <span>Desde $25,000 MXN</span>
-              <a class="btn btn-outline btn-sm" href="configurador.html?cat=WALKIN">Trazar plano →</a>
+              <div class="spec-card-actions">
+                <a class="btn btn-outline btn-sm" href="configurador.html?cat=WALKIN">Trazar plano →</a>
+                <a class="spec-guide-link" href="closets-vestidores-monterrey.html">Guía Walk-in MTY →</a>
+              </div>
             </div>
           </div>
         </article>
@@ -308,7 +376,10 @@
             <p>Fabricación obligatoria en sustrato hidrófugo RH resistente al vapor, cajones con corte en U para céspol, cubierta piedra y espejo LED.</p>
             <div class="spec-card-footer">
               <span>Desde $6,000 MXN</span>
-              <a class="btn btn-outline btn-sm" href="configurador.html?cat=BANIO">Trazar plano →</a>
+              <div class="spec-card-actions">
+                <a class="btn btn-outline btn-sm" href="configurador.html?cat=BANIO">Trazar plano →</a>
+                <a class="spec-guide-link" href="muebles-bano-vanities-monterrey.html">Guía Baños RH →</a>
+              </div>
             </div>
           </div>
         </article>
@@ -323,7 +394,10 @@
             <p>Consolas flotantes pasacables, torres de almacenamiento, percheros recibidores (Mudroom con banca zapatera) y gabinetes bar Sistema 32.</p>
             <div class="spec-card-footer">
               <span>Desde $6,000 MXN</span>
-              <a class="btn btn-outline btn-sm" href="configurador.html?cat=TV_ROOM">Trazar plano →</a>
+              <div class="spec-card-actions">
+                <a class="btn btn-outline btn-sm" href="configurador.html?cat=TV_ROOM">Trazar plano →</a>
+                <a class="spec-guide-link" href="lambrines-muebles-tv-monterrey.html">Guía TV y Lambrines →</a>
+              </div>
             </div>
           </div>
         </article>
@@ -734,6 +808,45 @@
     </div>
   </section>
 
+  <!-- PREGUNTAS FRECUENTES (SEO FAQ SCHEMA) -->
+  <section class="section-pad" id="preguntas-frecuentes" style="padding-top:0;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Preguntas Frecuentes · Monterrey &amp; San Pedro</span>
+          <h2>Respuestas directas sobre precios, materiales y el Estudio CAD 3D.</h2>
+        </div>
+        <p class="section-lead">Información clara antes de agendar rectificación de medidas en tu domicilio.</p>
+      </div>
+      <div class="faq-grid">
+        <details class="faq-item" open>
+          <summary>¿Cuánto cuesta una cocina integral o un clóset a la medida en Monterrey?</summary>
+          <div class="faq-answer">En <strong>Línea Taller MTY</strong>, un clóset estándar (~1.80 × 2.40 m) inicia desde $16,000 MXN, un vestidor Walk-in desde $25,000 MXN, una cocina lineal desde $35,000 MXN y vanities RH o muebles de TV desde $6,000 MXN. Puedes calcular tu rango al instante en el <a href="configurador.html">Estudio CAD 3D gratuito</a>.</div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Qué diferencia hay entre la Línea Taller MTY y la Línea Boutique San Pedro?</summary>
+          <div class="faq-answer">La <strong>Línea Taller MTY</strong> usa melamina 16mm Arauco/Masisa con canto PVC sellado y herrajes telescópicos cierre suave (12 a 18 días hábiles). La <strong>Línea Boutique San Pedro</strong> emplea tableros importados Egger Feelwood o Alvic Luxe/Zenit con canto termofusionado PUR 2.0mm y herrajes austriacos Blum (21 a 28 días hábiles).</div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Qué cubiertas de piedra instalan en cocinas y por qué no usan mármol?</summary>
+          <div class="faq-answer">Instalamos únicamente <strong>Cuarzo de Ingeniería o Granito Natural llave en mano</strong> (placa, plantillado en sitio, cortes y faldón 45°), con opción de backsplash completo de 58 cm o zócalo sanitario de 10 cm. Jamás recomendamos mármol en cocina porque es poroso y se mancha o quema con limón, grasa o vino.</div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Qué material utilizan en muebles de baño para que no se hinchen con la humedad?</summary>
+          <div class="faq-answer">Todos nuestros <a href="muebles-bano-vanities-monterrey.html">vanities y muebles de baño</a> se fabrican obligatoriamente en <strong>tablero hidrófugo RH</strong> resistente al vapor, con resaque en 'U' para librar el céspol y tapacanto sellado.</div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cómo funciona el Estudio CAD 3D gratuito y la lámina conceptual?</summary>
+          <div class="faq-answer">Entras a <a href="configurador.html">configurador.html</a> desde tu celular o PC, ajustas medidas en centímetros de muros A, B y C, eliges acabados o electrodomésticos y descargas gratis tu <strong>Lámina Conceptual PNG</strong> con vista 3D y plano frontal 2D acotado.</div>
+        </details>
+        <details class="faq-item">
+          <summary>¿Qué cobertura tienen y cómo manejan pagos y garantía?</summary>
+          <div class="faq-answer">Cubrimos Monterrey, San Pedro Garza García, Cumbres, Apodaca, Santa Catarina, Guadalupe, San Nicolás, Escobedo, García y Carretera Nacional. Trabajamos con <strong>60% de anticipo</strong> al arrancar fabricación y <strong>40% finiquito contra entrega instalada</strong>, con 12 meses de garantía escrita.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- CONTACTO DOBLE RESPALDO -->
   <section class="section-pad" id="contacto">
     <div class="container">
@@ -831,6 +944,10 @@
       </div>
       <div class="footer-links">
         <a href="configurador.html">Estudio CAD</a>
+        <a href="cocinas-integrales-monterrey.html">Cocinas MTY</a>
+        <a href="closets-vestidores-monterrey.html">Clósets &amp; Walk-in</a>
+        <a href="lambrines-muebles-tv-monterrey.html">Lambrines &amp; TV</a>
+        <a href="muebles-bano-vanities-monterrey.html">Baños RH</a>
         <a href="privacidad.html">Aviso de Privacidad</a>
         <a href="https://www.facebook.com/profile.php?id=61573131999253" target="_blank" rel="noopener noreferrer">Facebook</a>
         <a href="https://wa.me/528134575939" target="_blank" rel="noopener noreferrer">WhatsApp 81 3457 5939</a>
