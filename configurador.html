@@ -125,7 +125,7 @@
   }
 }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261215_v36">
+  <link rel="stylesheet" href="styles.css?v=20261216_v37">
   <script src="js/three.min.js"></script>
   <script src="js/OrbitControls.js"></script>
   <script src="js/catalogo-data.js?v=20261215_v36"></script>
@@ -369,6 +369,8 @@
             <strong id="hudCatTitle">CLÓSET RESIDENCIAL</strong>
             <span class="muted" id="hudDimSummary">200 × 240 × 60 cm · Roble Santana</span>
           </div>
+
+          <div id="cadTouchSelectBar" class="cad-touch-select-bar" aria-live="polite"></div>
 
           <div class="cad-viewport" id="cadViewport">
             <canvas id="cadCanvas3D"></canvas>
@@ -865,7 +867,7 @@
     </button>
   </div>
 
-  <script src="js/cad-engine.js?v=20261215_v36"></script>
+  <script src="js/cad-engine.js?v=20261216_v37"></script>
   <script src="js/buba-metrics.js?v=20261123_v23"></script>
   <script src="js/buba-identity.js?v=20261123_v27"></script>
   <script>
@@ -3132,11 +3134,18 @@
         if (window.innerWidth < 768) return;
         if (airPopupDismissed || !bubaAirPopup) return;
         if (bubaAgentDrawer && bubaAgentDrawer.classList.contains("is-open")) return;
+        const modPop = document.getElementById("cadModulePopover");
+        if (modPop && modPop.classList.contains("active")) return;
         syncBubaSubAgentContext();
         bubaAirPopup.classList.add("is-visible");
       }
 
       setTimeout(showAirPopup, 4000);
+
+      document.addEventListener("cad:canvas-interact", () => {
+        airPopupDismissed = true;
+        if (bubaAirPopup) bubaAirPopup.classList.remove("is-visible");
+      });
 
       if (bubaAirClose) {
         bubaAirClose.addEventListener("click", () => {

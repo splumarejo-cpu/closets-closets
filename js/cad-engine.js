@@ -617,10 +617,16 @@
   let activePopoverModuleId = null;
   let onModulesUpdatedCallback = null;
   let onModuleHoverCallback = null;
-  let mouseDownPos = { x: 0, y: 0 };
+  let mouseDownPos = { x: 0, y: 0, t: 0 };
+  const activePointerIds = new Set();
+  let wasMultiTouch = false;
+  let selectedTouchInfo = null;
+  let lastTouchTapId = null;
+  let lastTouchTapTs = 0;
 
   const hoverCard = document.getElementById("cadHoverCard");
   const popover = document.getElementById("cadModulePopover");
+  const touchSelectBar = document.getElementById("cadTouchSelectBar");
 
   function resize() {
     const w = container.clientWidth || 800;
@@ -4365,6 +4371,7 @@
       document.getElementById("btnPopClose").addEventListener("click", closeModulePopover);
       document.getElementById("btnPopDone").addEventListener("click", closeModulePopover);
       popover.classList.add("active");
+      document.body.classList.add("cad-editor-open");
       return;
     }
 
@@ -4545,59 +4552,154 @@
     document.getElementById("btnPopClose").addEventListener("click", closeModulePopover);
     document.getElementById("btnPopDone").addEventListener("click", closeModulePopover);
     popover.classList.add("active");
+    document.body.classList.add("cad-editor-open");
+  }
+
+  function showTouchSelectBar(info) {
+    if (!touchSelectBar || !info) return;
+    selectedTouchInfo = info;
+    highlightModule3D(info.id);
+    const shortTitle = String(info.title || "Módulo seleccionado");
+    const zoneTag = info.zone ? `<span class="cts-zone">${info.zone}</span>` : "";
+    const btnLbl = info.configurable ? "⚙️ Editar" : "📐 Ver ficha";
+    touchSelectBar.innerHTML = `
+      <div class="cts-info">${zoneTag}<strong class="cts-title">${shortTitle}</strong></div>
+      <div class="cts-actions">
+        <button type="button" class="cts-btn-edit" id="btnTouchEditMod">${btnLbl}</button>
+        <button type="button" class="cts-btn-close" id="btnTouchClearMod" aria-label="Quitar selección">✕</button>
+      </div>
+    `;
+    touchSelectBar.classList.add("is-visible");
+    const editBtn = document.getElementById("btnTouchEditMod");
+    const clearBtn = document.getElementById("btnTouchClearMod");
+    if (editBtn) {
+      editBtn.addEventListener("click", () => {
+        const rect = container.getBoundingClientRect();
+        openModulePopover(rect.width / 2, rect.height / 2, info);
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener("click", clearTouchSelection);
+    }
+  }
+
+  function clearTouchSelection() {
+    selectedTouchInfo = null;
+    if (touchSelectBar) {
+      touchSelectBar.classList.remove("is-visible");
+      touchSelectBar.innerHTML = "";
+    }
+    if (!activePopoverModuleId) highlightModule3D(null);
+  }
+
+  function hitTestAtClient(clientX, clientY) {
+    if (activeView !== "3d" || interactiveMeshes.length === 0) return null;
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(interactiveMeshes, false);
+    if (hits.length > 0 && hits[0].object && hits[0].object.userData && hits[0].object.userData.moduleInfo) {
+      return hits[0].object.userData.moduleInfo;
+    }
+    return null;
   }
 
   function closeModulePopover() {
     activePopoverModuleId = null;
     if (popover) popover.classList.remove("active");
-    highlightModule3D(null);
+    document.body.classList.remove("cad-editor-open");
+    if (!selectedTouchInfo) highlightModule3D(null);
   }
 
   renderer.domElement.addEventListener("pointermove", (e) => {
     if (activeView !== "3d" || interactiveMeshes.length === 0) return;
+    if (e.pointerType === "touch" || (e.buttons && e.buttons > 0)) {
+      hideHoverCard();
+      return;
+    }
     const rect = renderer.domElement.getBoundingClientRect();
-    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(mouse, camera);
-    const hits = raycaster.intersectObjects(interactiveMeshes, false);
-    if (hits.length > 0) {
-      const hitObj = hits[0].object;
-      if (hitObj.userData && hitObj.userData.moduleInfo) {
-        hoveredInfo = hitObj.userData.moduleInfo;
-        if (!activePopoverModuleId) {
-          highlightModule3D(hoveredInfo.id);
-        }
-        showHoverCard(e.clientX - rect.left, e.clientY - rect.top, hoveredInfo);
-        container.style.cursor = "pointer";
-        return;
+    const hitInfo = hitTestAtClient(e.clientX, e.clientY);
+    if (hitInfo) {
+      hoveredInfo = hitInfo;
+      if (!activePopoverModuleId) {
+        highlightModule3D(hoveredInfo.id);
       }
+      showHoverCard(e.clientX - rect.left, e.clientY - rect.top, hoveredInfo);
+      container.style.cursor = "pointer";
+      return;
     }
     hoveredInfo = null;
     hideHoverCard();
-    if (!activePopoverModuleId) highlightModule3D(null);
+    if (!activePopoverModuleId && !selectedTouchInfo) highlightModule3D(null);
     container.style.cursor = "default";
   });
 
   renderer.domElement.addEventListener("pointerdown", (e) => {
-    mouseDownPos = { x: e.clientX, y: e.clientY };
+    activePointerIds.add(e.pointerId);
+    if (activePointerIds.size > 1) {
+      wasMultiTouch = true;
+      hideHoverCard();
+    } else if (activePointerIds.size === 1) {
+      wasMultiTouch = false;
+    }
+    mouseDownPos = { x: e.clientX, y: e.clientY, t: Date.now() };
+    document.dispatchEvent(new CustomEvent("cad:canvas-interact"));
+  });
+
+  renderer.domElement.addEventListener("pointercancel", (e) => {
+    activePointerIds.delete(e.pointerId);
+    if (activePointerIds.size === 0) wasMultiTouch = false;
   });
 
   renderer.domElement.addEventListener("pointerup", (e) => {
+    activePointerIds.delete(e.pointerId);
     const dist = Math.hypot(e.clientX - mouseDownPos.x, e.clientY - mouseDownPos.y);
-    if (dist > 8) return;
-    if (hoveredInfo) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      openModulePopover(e.clientX - rect.left, e.clientY - rect.top, hoveredInfo);
-    } else {
+    const elapsed = Date.now() - (mouseDownPos.t || 0);
+    const hadMulti = wasMultiTouch;
+    if (activePointerIds.size === 0) wasMultiTouch = false;
+
+    if (hadMulti || dist > 8 || elapsed > 550) return;
+
+    // Si ya había un recuadro abierto, el toque/clic sobre el 3D primero lo cierra limpio
+    if (activePopoverModuleId) {
       closeModulePopover();
+      return;
     }
+
+    const hitInfo = hitTestAtClient(e.clientX, e.clientY);
+    const isTouchInput = e.pointerType === "touch";
+
+    if (!hitInfo) {
+      clearTouchSelection();
+      closeModulePopover();
+      return;
+    }
+
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (isTouchInput) {
+      // En celular/tablet: 1 toque SOLO selecciona sin invadir el 3D; editar requiere botón o doble toque
+      const now = Date.now();
+      const isDoubleTapSame = lastTouchTapId === hitInfo.id && (now - lastTouchTapTs) < 650;
+      lastTouchTapId = hitInfo.id;
+      lastTouchTapTs = now;
+      if (isDoubleTapSame) {
+        clearTouchSelection();
+        openModulePopover(e.clientX - rect.left, e.clientY - rect.top, hitInfo);
+      } else {
+        showTouchSelectBar(hitInfo);
+      }
+      return;
+    }
+
+    openModulePopover(e.clientX - rect.left, e.clientY - rect.top, hitInfo);
   });
 
   renderer.domElement.addEventListener("mouseleave", () => {
     hoveredInfo = null;
     hideHoverCard();
-    if (!activePopoverModuleId) highlightModule3D(null);
+    if (!activePopoverModuleId && !selectedTouchInfo) highlightModule3D(null);
   });
 
   function animate() {
@@ -4660,6 +4762,8 @@
         openModulePopover(rect.width / 2, rect.height / 2, mod);
       }
     },
+    closeModuleEditor: closeModulePopover,
+    clearTouchSelection: clearTouchSelection,
     resetCustomizations: function () {
       bayCustomizations = {};
       kitchenCookBayId = null;
